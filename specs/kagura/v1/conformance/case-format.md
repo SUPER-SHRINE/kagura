@@ -30,7 +30,7 @@ version = 1
 id = "KAGURA-V1-ADD-001"
 level = 2
 binary = "program.bin"
-spec = ["cpu.md#3-算術"]
+spec = ["cpu.md#7-算術命令"]
 ```
 
 | field | 規則 |
@@ -185,7 +185,13 @@ bytes = [0x03, 0x00, 0x00, 0x00]
 
 ## 8. 期待するbus trace
 
-Level 3 caseは順序付きbus traceを指定できる。
+Level 3 caseは[CPU §13のBus trace](../cpu.md#13-bus-trace)と照合する順序付きbus traceを指定できる。
+
+Level 3のadapterは、候補CPUが実際に発行した要求とその応答を、順序と件数を保って観測する。\
+観測によって追加のbus accessを発生させてはならない。\
+観測方法はadapterが選択できる。
+
+以下の例では、PCが`0x00000000`、`r3`の初期値が`3`の状態から、命令語`0xB3000100`（`STW r3, r0, r0, 0x100`）を1回実行する。
 
 ```toml
 [[expected.bus]]
@@ -193,7 +199,7 @@ operation = "read"
 address = 0x00000000
 width = 32
 result = "ok"
-value = 0x00120000
+value = 0xB3000100
 
 [[expected.bus]]
 operation = "write"
@@ -208,6 +214,7 @@ value = 3
 - `result`は`ok`または`fault`とする
 - 成功したreadとすべてのwriteには`value`を指定する
 - faultしたreadに`value`を指定してはならない
+- writeの`value`はfault時も含め、要求で試行した値とする
 - traceにはinstruction fetchを通常の32-bit `read`として含める
 - setup、binary load、initial patch、結果観測はtraceに含めない
 - `expected.bus`を記載した場合、entry数と各entryを順序も含めて完全一致させる
@@ -244,7 +251,7 @@ version = 1
 id = "KAGURA-V1-ADD-001"
 level = 2
 binary = "program.bin"
-spec = ["cpu.md#3-算術"]
+spec = ["cpu.md#7-算術命令"]
 
 [image]
 load_address = 0

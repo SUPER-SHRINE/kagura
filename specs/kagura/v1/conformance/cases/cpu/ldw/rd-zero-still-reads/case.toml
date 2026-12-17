@@ -3,7 +3,7 @@ version = 1
 id = "KAGURA-V1-LDW-RD-ZERO-STILL-READS"
 level = 3
 binary = "program.bin"
-spec = ["cpu.md#6-loadstore命令", "bus.md#アクセス"]
+spec = ["cpu.md#10-loadstore命令", "bus.md#アクセス"]
 
 [image]
 load_address = 0x00000000

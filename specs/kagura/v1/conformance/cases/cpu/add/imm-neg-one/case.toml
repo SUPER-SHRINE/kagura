@@ -3,7 +3,7 @@ version = 1
 id = "KAGURA-V1-ADD-IMM-NEG-ONE"
 level = 2
 binary = "program.bin"
-spec = ["cpu.md#3-算術"]
+spec = ["cpu.md#7-算術命令"]
 
 [image]
 load_address = 0x00000000

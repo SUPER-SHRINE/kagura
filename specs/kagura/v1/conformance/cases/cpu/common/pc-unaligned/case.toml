@@ -3,7 +3,7 @@ version = 1
 id = "KAGURA-V1-COMMON-PC-UNALIGNED-001"
 level = 3
 binary = "program.bin"
-spec = ["cpu.md#8-命令fetch", "cpu.md#9-fault処理"]
+spec = ["cpu.md#5-命令fetch", "cpu.md#4-状態遷移"]
 
 [image]
 load_address = 0x00000000

@@ -3,7 +3,7 @@ version = 1
 id = "KAGURA-V1-CMP-LTS-MIN-MAX"
 level = 2
 binary = "program.bin"
-spec = ["cpu.md#4-比較"]
+spec = ["cpu.md#8-比較命令"]
 
 [image]
 load_address = 0x00000000

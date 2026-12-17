@@ -3,7 +3,7 @@ version = 1
 id = "KAGURA-V1-JZ-REL-OFFSET-NEGATIVE"
 level = 2
 binary = "program.bin"
-spec = ["cpu.md#7-jump命令"]
+spec = ["cpu.md#11-jump命令"]
 
 [image]
 load_address = 0

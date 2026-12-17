@@ -3,7 +3,7 @@ version = 1
 id = "KAGURA-V1-COMMON-PC-WRAP"
 level = 3
 binary = "program.bin"
-spec = ["cpu.md#1-アーキテクチャ状態", "cpu.md#8-命令fetch"]
+spec = ["cpu.md#1-アーキテクチャ状態", "cpu.md#5-命令fetch"]
 
 [image]
 load_address = 0xFFFFFFFC
