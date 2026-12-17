@@ -31,6 +31,7 @@ statement = "STB emits one 8-bit write with the truncated value, and an unmapped
 cases = [
   "KAGURA-V1-STB-LOW-8",
   "KAGURA-V1-STB-BUS-FAULT",
+  "KAGURA-V1-STB-HIGH-ROM-END-BUS-FAULT",
 ]
 
 [[requirements]]
@@ -58,7 +59,11 @@ cases = [
 id = "CPU-STH-ALIGNMENT"
 spec = "cpu.md#10-loadstore命令"
 statement = "STH requires 2-byte alignment and reports the complete unaligned store fault without committing state."
-cases = ["KAGURA-V1-STH-UNALIGNED-NO-WRITE"]
+cases = [
+  "KAGURA-V1-STH-UNALIGNED-NO-WRITE",
+  "KAGURA-V1-STH-UNALIGNED-R3-10001",
+  "KAGURA-V1-STH-HIGH-ROM-END-UNALIGNED",
+]
 
 [[requirements]]
 id = "BUS-STH-ACCESS"
@@ -77,6 +82,9 @@ statement = "STW writes all 32 bits in little-endian order, including a zero val
 cases = [
   "KAGURA-V1-STW-FULL-32-LITTLE-ENDIAN",
   "KAGURA-V1-STW-RD-ZERO",
+  "KAGURA-V1-LDH-STW-THEN-LOAD-UPPER-HALF",
+  "KAGURA-V1-LDW-STW-THEN-BUS-FAULT",
+  "KAGURA-V1-STW-SELF-MODIFYING-NEXT-INSTRUCTION",
 ]
 
 [[requirements]]
@@ -89,6 +97,8 @@ cases = [
   "KAGURA-V1-STW-ADDRESS-WRAP",
   "KAGURA-V1-STW-OVERLAP-RD-RS1",
   "KAGURA-V1-STW-OVERLAP-RD-RS2",
+  "KAGURA-V1-STW-OVERLAP-ALL",
+  "KAGURA-V1-STW-SELF-MODIFYING-NEXT-INSTRUCTION",
 ]
 
 [[requirements]]
@@ -111,6 +121,8 @@ cases = [
   "KAGURA-V1-STW-UNALIGNED-2",
   "KAGURA-V1-STW-UNALIGNED-3",
   "KAGURA-V1-STW-BUS-FAULT",
+  "KAGURA-V1-LDW-STW-THEN-BUS-FAULT",
+  "KAGURA-V1-STW-SELF-MODIFYING-NEXT-INSTRUCTION",
 ]
 
 [[requirements]]
@@ -125,6 +137,14 @@ cases = [
   "KAGURA-V1-STW-UNALIGNED-2",
   "KAGURA-V1-STW-UNALIGNED-3",
   "KAGURA-V1-STW-BUS-FAULT",
+  "KAGURA-V1-STB-HIGH-ROM-END-BUS-FAULT",
+  "KAGURA-V1-STH-HIGH-ROM-FFFE-BUS-FAULT",
+  "KAGURA-V1-STH-HIGH-ROM-END-UNALIGNED",
+  "KAGURA-V1-STH-UNALIGNED-R3-10001",
+  "KAGURA-V1-STW-UNALIGNED-R3-10001",
+  "KAGURA-V1-STW-HIGH-ROM-END-UNALIGNED",
+  "KAGURA-V1-STW-HIGH-ROM-FFFC-BUS-FAULT",
+  "KAGURA-V1-STH-REPORTER-STATUS-UNSUPPORTED-WIDTH",
 ]
 
 [[requirements]]
@@ -149,6 +169,7 @@ cases = [
   "KAGURA-V1-JZ-REL-IMM-8000",
   "KAGURA-V1-JZ-REL-RD-ZERO",
   "KAGURA-V1-JZ-RELATIVE-RS2-R0-DIFFERENCE",
+  "KAGURA-V1-JZ-RELATIVE-TO-FETCH-FAULT",
 ]
 
 [[requirements]]
@@ -170,7 +191,7 @@ cases = [
 id = "CPU-JZ-UNALIGNED-ATOMIC"
 spec = "cpu.md#4-状態遷移"
 statement = "An unaligned indirect JZ target reports UNALIGNED_PC with target metadata and commits neither link nor PC."
-cases = ["KAGURA-V1-JZ-INDIRECT-UNALIGNED"]
+cases = ["KAGURA-V1-JZ-INDIRECT-UNALIGNED", "KAGURA-V1-JZ-INDIRECT-UNALIGNED-R2"]
 [[requirements]]
 id = "CPU-STORE-FAULT-DEVICE-ATOMIC"
 spec = "cpu.md#4-状態遷移"
@@ -179,6 +200,10 @@ cases = [
   "KAGURA-V1-STB-REPORTER-FAULT-ATOMIC",
   "KAGURA-V1-STH-REPORTER-FAULT-ATOMIC",
   "KAGURA-V1-STW-REPORTER-RESERVED-FAULT-ATOMIC",
+  "KAGURA-V1-STB-HIGH-ROM-END-BUS-FAULT",
+  "KAGURA-V1-STH-HIGH-ROM-FFFE-BUS-FAULT",
+  "KAGURA-V1-STW-HIGH-ROM-FFFC-BUS-FAULT",
+  "KAGURA-V1-STH-REPORTER-STATUS-UNSUPPORTED-WIDTH",
 ]
 
 [[requirements]]

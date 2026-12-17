@@ -1,0 +1,6 @@
+# KAGURA-V1-SHIFT-SAR-AMOUNT-33
+
+word = 0x2312C002
+bytes = 0x02 0xC0 0x12 0x23
+fields = op=0x2 (SHIFT) rd=r3 rs1=r1 rs2=r2 imm=0xC002
+expectation = SAR amount is (31 + 2) & 31 = 1. Arithmetic shift of 0xFFFFFFFD yields 0xFFFFFFFE.

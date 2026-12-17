@@ -1,0 +1,6 @@
+# KAGURA-V1-CMP-LTU-EQUAL-TRUE
+
+word = 0xDBDE0006
+bytes = 0x06 0x00 0xDE 0xDB
+fields = op=0xD (CMP) rd=r11 rs1=r13 rs2=r14 imm=0x0006
+expectation = CMP i=6 selects unsigned less-than with inversion. Equal operands therefore produce 1 in r11.

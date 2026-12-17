@@ -3,6 +3,10 @@ version = 1
 id = "KAGURA-V1-BUS-HIGH-ROM-CONTRACT"
 spec = ["bus.md#アクセス"]
 
+[[initial.memory]]
+address = 0
+bytes = [0xA5, 0x5A, 0xC3, 0x3C]
+
 [[initial.devices]]
 id = "high-rom"
 state = { word = 0x12345678 }
@@ -28,6 +32,77 @@ address = 0xFFFFFFFC
 width = 32
 value = 0xDEADBEEF
 
+[[transactions]]
+operation = "read"
+address = 0xFFFFFFFF
+width = 16
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFFFFF
+width = 16
+value = 0x0000BEEF
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFFFFE
+width = 32
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFFFFE
+width = 32
+value = 0xDEADBEEF
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFFFFD
+width = 32
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFFFFD
+width = 32
+value = 0xDEADBEEF
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFFFFF
+width = 32
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFFFFF
+width = 32
+value = 0xDEADBEEF
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFFFFE
+width = 16
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFFFFE
+width = 16
+value = 0x0000BEEF
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFFFFF
+width = 8
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFFFFF
+width = 8
+value = 0x000000EF
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFFFFC
+width = 32
+
 [[expected.transactions]]
 result = "ok"
 value = 0x12345678
@@ -40,6 +115,50 @@ result = "fault"
 
 [[expected.transactions]]
 result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "ok"
+value = 0x12345678
+
+[[expected.memory]]
+address = 0
+bytes = [0xA5, 0x5A, 0xC3, 0x3C]
 
 [[expected.devices]]
 id = "high-rom"

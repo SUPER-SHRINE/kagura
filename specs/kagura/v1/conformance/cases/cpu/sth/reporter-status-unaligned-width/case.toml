@@ -1,0 +1,71 @@
+format = "kagura-conformance-case"
+version = 1
+id = "KAGURA-V1-STH-REPORTER-STATUS-UNSUPPORTED-WIDTH"
+level = 3
+binary = "program.bin"
+spec = ["cpu.md#10-loadstore命令", "cpu.md#4-状態遷移", "cpu.md#12-初期化と実行列", "cpu.md#13-bus-trace", "bus.md#アクセス"]
+
+[image]
+load_address = 0x00000000
+
+[initial]
+pc = 0x00000000
+
+[initial.registers]
+r3 = 0xAABBCCDD
+
+[[initial.devices]]
+id = "reporter"
+state = { status = 1, case_id = 0x00000000, detail = 0x00000000, reserved = 0 }
+
+[execution]
+until = "fault"
+max_steps = 1
+
+[expected.termination]
+kind = "fault"
+fault = "BUS_FAULT"
+faulting_pc = 0x00000000
+address = 0xFFFFF000
+width = 16
+operation = "store"
+retired = 0
+
+[expected.state]
+pc = 0x00000000
+
+[expected.state.registers]
+r0 = 0x00000000
+r1 = 0x00000000
+r2 = 0x00000000
+r3 = 0xAABBCCDD
+r4 = 0x00000000
+r5 = 0x00000000
+r6 = 0x00000000
+r7 = 0x00000000
+r8 = 0x00000000
+r9 = 0x00000000
+r10 = 0x00000000
+r11 = 0x00000000
+r12 = 0x00000000
+r13 = 0x00000000
+r14 = 0x00000000
+r15 = 0x00000000
+
+[[expected.devices]]
+id = "reporter"
+state = { status = 1, case_id = 0x00000000, detail = 0x00000000, reserved = 0 }
+
+[[expected.bus]]
+operation = "read"
+address = 0x00000000
+width = 32
+result = "ok"
+value = 0x9300F000
+
+[[expected.bus]]
+operation = "write"
+address = 0xFFFFF000
+width = 16
+result = "fault"
+value = 0x0000CCDD

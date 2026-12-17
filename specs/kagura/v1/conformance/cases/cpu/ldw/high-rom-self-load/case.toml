@@ -1,0 +1,59 @@
+format = "kagura-conformance-case"
+version = 1
+id = "KAGURA-V1-LDW-HIGH-ROM-SELF-LOAD"
+level = 3
+binary = "program.bin"
+spec = ["cpu.md#10-loadstore命令", "cpu.md#1-アーキテクチャ状態", "cpu.md#2-命令encoding", "cpu.md#4-状態遷移", "cpu.md#5-命令fetch", "cpu.md#13-bus-trace", "bus.md#アクセス"]
+
+[image]
+load_address = 0xFFFFFFFC
+
+[initial]
+pc = 0xFFFFFFFC
+
+[initial.registers]
+r3 = 0x7300FFFC
+
+[execution]
+until = "steps"
+steps = 1
+max_steps = 1
+
+[expected.termination]
+kind = "steps"
+retired = 1
+
+[expected.state]
+pc = 0x00000000
+
+[expected.state.registers]
+r0 = 0x00000000
+r1 = 0x00000000
+r2 = 0x00000000
+r3 = 0x7300FFFC
+r4 = 0x00000000
+r5 = 0x00000000
+r6 = 0x00000000
+r7 = 0x00000000
+r8 = 0x00000000
+r9 = 0x00000000
+r10 = 0x00000000
+r11 = 0x00000000
+r12 = 0x00000000
+r13 = 0x00000000
+r14 = 0x00000000
+r15 = 0x00000000
+
+[[expected.bus]]
+operation = "read"
+address = 0xFFFFFFFC
+width = 32
+result = "ok"
+value = 0x7300FFFC
+
+[[expected.bus]]
+operation = "read"
+address = 0xFFFFFFFC
+width = 32
+result = "ok"
+value = 0x7300FFFC

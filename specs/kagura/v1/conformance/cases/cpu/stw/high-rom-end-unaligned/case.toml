@@ -1,0 +1,64 @@
+format = "kagura-conformance-case"
+version = 1
+id = "KAGURA-V1-STW-HIGH-ROM-END-UNALIGNED"
+level = 3
+binary = "program.bin"
+spec = ["cpu.md#10-loadstore命令", "cpu.md#1-アーキテクチャ状態", "cpu.md#2-命令encoding", "cpu.md#4-状態遷移", "cpu.md#5-命令fetch", "cpu.md#13-bus-trace", "bus.md#アクセス"]
+
+[image]
+load_address = 0x00000000
+
+[initial]
+pc = 0x00000000
+
+[initial.registers]
+r3 = 0xAABBCCDD
+
+[[initial.devices]]
+id = "high-rom"
+state = { word = 0x12345678 }
+
+[execution]
+until = "fault"
+max_steps = 1
+
+[expected.termination]
+kind = "fault"
+fault = "UNALIGNED_ACCESS"
+faulting_pc = 0x00000000
+address = 0xFFFFFFFE
+width = 32
+operation = "store"
+retired = 0
+
+[expected.state]
+pc = 0x00000000
+
+[expected.state.registers]
+r0 = 0x00000000
+r1 = 0x00000000
+r2 = 0x00000000
+r3 = 0xAABBCCDD
+r4 = 0x00000000
+r5 = 0x00000000
+r6 = 0x00000000
+r7 = 0x00000000
+r8 = 0x00000000
+r9 = 0x00000000
+r10 = 0x00000000
+r11 = 0x00000000
+r12 = 0x00000000
+r13 = 0x00000000
+r14 = 0x00000000
+r15 = 0x00000000
+
+[[expected.devices]]
+id = "high-rom"
+state = { word = 0x12345678 }
+
+[[expected.bus]]
+operation = "read"
+address = 0x00000000
+width = 32
+result = "ok"
+value = 0xB300FFFE

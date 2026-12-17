@@ -1,0 +1,69 @@
+format = "kagura-conformance-case"
+version = 1
+id = "KAGURA-V1-COMMON-REPORTER-STATUS-FAIL"
+level = 3
+binary = "program.bin"
+spec = ["cpu.md#10-loadstore命令", "cpu.md#12-初期化と実行列", "cpu.md#13-bus-trace", "bus.md#アクセス"]
+
+[image]
+load_address = 0x00000000
+
+[initial]
+pc = 0x00000000
+
+[initial.registers]
+r3 = 0x00000002
+
+[[initial.devices]]
+id = "reporter"
+state = { status = 0, case_id = 0x00000000, detail = 0x00000000, reserved = 0 }
+
+[execution]
+until = "reporter"
+max_steps = 2
+
+[expected.termination]
+kind = "reporter"
+status = "fail"
+case_id = 0
+detail = 0
+retired = 1
+
+[expected.state]
+pc = 0x00000004
+
+[expected.state.registers]
+r0 = 0x00000000
+r1 = 0x00000000
+r2 = 0x00000000
+r3 = 0x00000002
+r4 = 0x00000000
+r5 = 0x00000000
+r6 = 0x00000000
+r7 = 0x00000000
+r8 = 0x00000000
+r9 = 0x00000000
+r10 = 0x00000000
+r11 = 0x00000000
+r12 = 0x00000000
+r13 = 0x00000000
+r14 = 0x00000000
+r15 = 0x00000000
+
+[[expected.devices]]
+id = "reporter"
+state = { status = 2, case_id = 0x00000000, detail = 0x00000000, reserved = 0 }
+
+[[expected.bus]]
+operation = "read"
+address = 0x00000000
+width = 32
+result = "ok"
+value = 0xB300F000
+
+[[expected.bus]]
+operation = "write"
+address = 0xFFFFF000
+width = 32
+result = "ok"
+value = 0x00000002

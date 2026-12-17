@@ -22,19 +22,30 @@ cases = [
 id = "CPU-FETCH-ALIGNMENT-FAULT"
 spec = "cpu.md#5-命令fetch"
 statement = "An unaligned PC produces UNALIGNED_PC before a bus access and preserves state."
-cases = ["KAGURA-V1-COMMON-PC-UNALIGNED-001"]
+cases = [
+  "KAGURA-V1-COMMON-PC-UNALIGNED-001",
+  "KAGURA-V1-COMMON-PC-UNALIGNED-10001",
+  "KAGURA-V1-COMMON-PC-UNALIGNED-FFFFFFFF",
+]
 
 [[requirements]]
 id = "CPU-FETCH-BUS-FAULT"
 spec = "cpu.md#5-命令fetch"
 statement = "A faulting aligned 32-bit instruction fetch produces BUS_FAULT and preserves state."
-cases = ["KAGURA-V1-COMMON-FETCH-FAULT-001"]
+cases = [
+  "KAGURA-V1-COMMON-FETCH-FAULT-001",
+  "KAGURA-V1-COMMON-FETCH-BUS-FAULT-FFFFF000",
+  "KAGURA-V1-JZ-RELATIVE-TO-FETCH-FAULT",
+]
 
 [[requirements]]
 id = "CPU-FETCH-WIDTH-ENDIAN-PC"
 spec = "cpu.md#5-命令fetch"
 statement = "A successful instruction is fetched as one 32-bit little-endian access and sequential PC advances by four."
-cases = ["KAGURA-V1-ADD-BASIC"]
+cases = [
+  "KAGURA-V1-ADD-BASIC",
+  "KAGURA-V1-COMMON-HIGH-ROM-SEQUENTIAL-INTO-RAM",
+]
 
 [[requirements]]
 id = "CPU-REGISTER-R0-R15"
@@ -82,6 +93,10 @@ cases = [
   "KAGURA-V1-ADD-IMM-NEG-ONE",
   "KAGURA-V1-ADD-WRAP-TWO",
   "KAGURA-V1-ADD-WRAP-THREE",
+  "KAGURA-V1-ADD-IMM-NEGATIVE-EIGHT",
+  "KAGURA-V1-ADD-ZERO-PLUS-ZERO-MINUS-ONE",
+  "KAGURA-V1-ADD-WRAP-FFFFFFFF-PLUS-FFFFFFFF-PLUS-TWO",
+  "KAGURA-V1-COMMON-HIGH-ROM-SEQUENTIAL-INTO-RAM",
 ]
 
 [[requirements]]
@@ -107,6 +122,7 @@ cases = [
   "KAGURA-V1-MUL-DISCARD-HIGH",
   "KAGURA-V1-MUL-HIGH-BIT",
   "KAGURA-V1-MUL-IMM-IGNORED",
+  "KAGURA-V1-MUL-FFFFFFFF-TIMES-FFFFFFFF",
 ]
 
 [[requirements]]
@@ -121,6 +137,9 @@ cases = [
   "KAGURA-V1-SHIFT-SHL-AMOUNT-FROM-IMM",
   "KAGURA-V1-SHIFT-SHL-AMOUNT-WRAP-32",
   "KAGURA-V1-SHIFT-SHL-AMOUNT-MASK-LARGE",
+  "KAGURA-V1-SHIFT-SAR-AMOUNT-33",
+  "KAGURA-V1-SHIFT-SAR-AMOUNT-WRAP-ZERO",
+  "KAGURA-V1-SHIFT-SHR-IMM-8",
 ]
 
 [[requirements]]
@@ -132,6 +151,7 @@ cases = [
   "KAGURA-V1-SHIFT-SHR-AMOUNT-1-ZERO-FILL",
   "KAGURA-V1-SHIFT-SHR-AMOUNT-31",
   "KAGURA-V1-SHIFT-SHR-AMOUNT-WRAP",
+  "KAGURA-V1-SHIFT-SHR-IMM-8",
 ]
 
 [[requirements]]
@@ -144,6 +164,8 @@ cases = [
   "KAGURA-V1-SHIFT-SAR-NEGATIVE-AMOUNT-31",
   "KAGURA-V1-SHIFT-SAR-AMOUNT-0",
   "KAGURA-V1-SHIFT-SAR-AMOUNT-WRAP",
+  "KAGURA-V1-SHIFT-SAR-AMOUNT-16",
+  "KAGURA-V1-SHIFT-SAR-AMOUNT-33",
 ]
 
 [[requirements]]
@@ -155,9 +177,44 @@ cases = [
   "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-5",
   "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-13",
   "KAGURA-V1-SHIFT-INVALID-RESERVED-MULTIPLE",
+  "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-7",
+  "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-8",
+  "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-9",
+  "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-10",
+  "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-11",
+  "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-12",
+  "KAGURA-V1-SHIFT-INVALID-RD-ZERO",
+  "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-6",
 ]
 [[requirements]]
 id = "CPU-PC-SEQUENTIAL-WRAP"
 spec = "cpu.md#1-アーキテクチャ状態"
 statement = "Sequential PC advancement wraps modulo 2^32 at the highest aligned instruction address."
-cases = ["KAGURA-V1-COMMON-PC-WRAP"]
+cases = [
+  "KAGURA-V1-COMMON-PC-WRAP",
+  "KAGURA-V1-COMMON-HIGH-ROM-SEQUENTIAL-INTO-RAM",
+]
+
+[[requirements]]
+id = "CPU-HIGH-ROM-INVALID-INSTRUCTION"
+spec = "cpu.md#6-不正命令"
+statement = "An all-ones word fetched from the aligned High Test ROM instruction address produces INVALID_INSTRUCTION without retirement."
+cases = ["KAGURA-V1-COMMON-HIGH-ROM-INVALID-ALL-ONES"]
+
+[[requirements]]
+id = "CPU-EXECUTION-MODIFIED-CODE-FETCH"
+spec = "cpu.md#13-bus-trace"
+statement = "A successful store that changes the next instruction is visible to the subsequent instruction fetch, and each fetch and write appears once in order."
+cases = ["KAGURA-V1-STW-SELF-MODIFYING-NEXT-INSTRUCTION"]
+
+[[requirements]]
+id = "CPU-REPORTER-EXECUTION-TERMINATION"
+spec = "cpu.md#12-初期化と実行列"
+statement = "After a successful instruction, execution continues only if the host or machine permits another attempt. In these cases the test machine continues after CASE_ID and DETAIL writes and ends before the next fetch on a committed STATUS write of 1 (PASS) or 2 (FAIL). A faulted write ends execution with a fault and no Reporter termination."
+cases = ["KAGURA-V1-COMMON-REPORTER-ID-DETAIL-THEN-STATUS", "KAGURA-V1-COMMON-REPORTER-STATUS-FAIL", "KAGURA-V1-STH-REPORTER-STATUS-UNSUPPORTED-WIDTH"]
+
+[[requirements]]
+id = "CPU-EXECUTION-RETAINS-PRIOR-COMMITS"
+spec = "cpu.md#12-初期化と実行列"
+statement = "A fault on a later instruction preserves state and retired count from earlier committed instructions."
+cases = ["KAGURA-V1-LDW-STW-THEN-BUS-FAULT", "KAGURA-V1-JZ-RELATIVE-TO-FETCH-FAULT", "KAGURA-V1-CMP-STW-THEN-INVALID-RESERVED-BIT-4"]

@@ -1,0 +1,6 @@
+# KAGURA-V1-COMMON-PC-UNALIGNED-10001
+
+word = 0x03120000
+bytes = 0x00 0x00 0x12 0x03
+fields = op=0x0 (ADD) rd=r3 rs1=r1 rs2=r2 imm=0x0000
+expectation = PC 0x00010001 stops with UNALIGNED_PC before any bus request.
