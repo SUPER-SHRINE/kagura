@@ -1,0 +1,6 @@
+name = "kagura"
+version = "0.1.0"
+defaultTargets = ["Kagura"]
+
+[[lean_lib]]
+name = "Kagura"
