@@ -1,0 +1,6 @@
+# KAGURA-V1-LDW-OVERLAP-ALL
+
+word = 0x73330000
+bytes = 0x00 0x00 0x33 0x73
+fields = op=0x7 (LDW) rd=r3 rs1=r3 rs2=r3 imm=0x0000
+expectation = LDW reads old r3 for both address sources. The effective address is 0x100, and r3 becomes 0x12345678.

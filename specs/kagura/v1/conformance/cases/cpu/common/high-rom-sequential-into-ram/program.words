@@ -1,0 +1,6 @@
+# KAGURA-V1-COMMON-HIGH-ROM-SEQUENTIAL-INTO-RAM
+
+word = 0x03000001
+bytes = 0x01 0x00 0x00 0x03
+fields = op=0x0 (ADD) rd=r3 rs1=r0 rs2=r0 imm=0x0001
+expectation = High ROM ADD sets r3=1 and wraps PC to zero. RAM[0] contains ADD r4,r3,r0,2, which sets r4=3. The case retires both instructions and ends at PC 4.

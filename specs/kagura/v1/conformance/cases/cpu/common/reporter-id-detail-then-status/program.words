@@ -1,0 +1,21 @@
+# KAGURA-V1-COMMON-REPORTER-ID-DETAIL-THEN-STATUS
+
+word = 0xB100F004
+bytes = 0x04 0xF0 0x00 0xB1
+fields = op=0xB (STW) rd=r1 rs1=r0 rs2=r0 imm=0xF004
+expectation = CASE_ID stores 11 and execution continues.
+
+word = 0xB200F008
+bytes = 0x08 0xF0 0x00 0xB2
+fields = op=0xB (STW) rd=r2 rs1=r0 rs2=r0 imm=0xF008
+expectation = DETAIL stores 22 and execution continues.
+
+word = 0xB300F000
+bytes = 0x00 0xF0 0x00 0xB3
+fields = op=0xB (STW) rd=r3 rs1=r0 rs2=r0 imm=0xF000
+expectation = STATUS=1 is committed even though its initial value is 1. This write terminates with PASS.
+
+word = 0xFFFFFFFF
+bytes = 0xFF 0xFF 0xFF 0xFF
+fields = op=0xF (reserved opcode) rd=r15 rs1=r15 rs2=r15 imm=0xFFFF
+expectation = The trailing reserved 0xFFFFFFFF word is never fetched.

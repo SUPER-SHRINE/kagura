@@ -1,0 +1,6 @@
+# KAGURA-V1-LDW-UNALIGNED-R0-10001
+
+word = 0x70100001
+bytes = 0x01 0x00 0x10 0x70
+fields = op=0x7 (LDW) rd=r0 rs1=r1 rs2=r0 imm=0x0001
+expectation = LDW to r0 stops with UNALIGNED_ACCESS at 0x00010001 after fetch and issues no data read.

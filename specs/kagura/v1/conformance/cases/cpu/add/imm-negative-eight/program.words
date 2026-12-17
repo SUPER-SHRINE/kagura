@@ -1,0 +1,6 @@
+# KAGURA-V1-ADD-IMM-NEGATIVE-EIGHT
+
+word = 0x048CFFF8
+bytes = 0xF8 0xFF 0x8C 0x04
+fields = op=0x0 (ADD) rd=r4 rs1=r8 rs2=r12 imm=0xFFF8
+expectation = ADD r4,r8,r12,-8 uses 2 + 5 - 8 = 0xFFFFFFFF.

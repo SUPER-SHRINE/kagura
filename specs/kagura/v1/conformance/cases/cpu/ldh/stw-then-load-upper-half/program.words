@@ -1,0 +1,11 @@
+# KAGURA-V1-LDH-STW-THEN-LOAD-UPPER-HALF
+
+word = 0xB3000100
+bytes = 0x00 0x01 0x00 0xB3
+fields = op=0xB (STW) rd=r3 rs1=r0 rs2=r0 imm=0x0100
+expectation = STW writes r3=0x8001ABCD as bytes CD AB 01 80 at RAM[0x100].
+
+word = 0x54000102
+bytes = 0x02 0x01 0x00 0x54
+fields = op=0x5 (LDH) rd=r4 rs1=r0 rs2=r0 imm=0x0102
+expectation = LDH reads 16 bits at 0x102 and zero-extends 0x8001 into r4.

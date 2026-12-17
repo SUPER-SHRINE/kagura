@@ -1,0 +1,6 @@
+# KAGURA-V1-CMP-LTS-INVERT-EQUAL
+
+word = 0xD3120005
+bytes = 0x05 0x00 0x12 0xD3
+fields = op=0xD (CMP) rd=r3 rs1=r1 rs2=r2 imm=0x0005
+expectation = CMP inversion makes equal signed operands produce 1.

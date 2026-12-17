@@ -1,0 +1,6 @@
+# KAGURA-V1-JZ-RELATIVE-TO-FETCH-FAULT
+
+word = 0xC3003FFF
+bytes = 0xFF 0x3F 0x00 0xC3
+fields = op=0xC (JZ) rd=r3 rs1=r0 rs2=r0 imm=0x3FFF
+expectation = JZ takes the relative target 0x10000 and commits link r3=4. The subsequent fetch faults there.

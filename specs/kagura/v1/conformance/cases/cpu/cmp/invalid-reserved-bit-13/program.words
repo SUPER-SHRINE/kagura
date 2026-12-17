@@ -1,0 +1,6 @@
+# KAGURA-V1-CMP-INVALID-RESERVED-BIT-13
+
+word = 0xD3122000
+bytes = 0x00 0x20 0x12 0xD3
+fields = op=0xD (CMP) rd=r3 rs1=r1 rs2=r2 imm=0x2000
+expectation = Setting only CMP reserved immediate bit 13 causes INVALID_INSTRUCTION before retirement.

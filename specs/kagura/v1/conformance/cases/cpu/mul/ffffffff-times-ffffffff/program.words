@@ -1,0 +1,6 @@
+# KAGURA-V1-MUL-FFFFFFFF-TIMES-FFFFFFFF
+
+word = 0x379A0000
+bytes = 0x00 0x00 0x9A 0x37
+fields = op=0x3 (MUL) rd=r7 rs1=r9 rs2=r10 imm=0x0000
+expectation = MUL returns low32(0xFFFFFFFF * 0xFFFFFFFF) = 1 in r7.
