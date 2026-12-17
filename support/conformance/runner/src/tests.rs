@@ -8,7 +8,7 @@ version = 1
 id = "RUNNER-REGRESSION"
 level = 3
 binary = "program.bin"
-spec = ["cpu.md#9-fault処理"]
+spec = ["cpu.md#4-状態遷移"]
 [image]
 load_address = 0
 {initial}

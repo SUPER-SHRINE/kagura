@@ -3,7 +3,7 @@ version = 1
 id = "KAGURA-V1-LDW-UNALIGNED-1-NO-DATA-ACCESS"
 level = 3
 binary = "program.bin"
-spec = ["cpu.md#6-loadstore命令", "bus.md#アクセス", "cpu.md#9-fault処理"]
+spec = ["cpu.md#10-loadstore命令", "bus.md#アクセス", "cpu.md#4-状態遷移"]
 
 [image]
 load_address = 0x00000000

@@ -36,7 +36,7 @@ top-levelには1件以上の`requirements`だけを含めなければならな�
 ```toml
 [[requirements]]
 id = "CPU-ADD-SEXT"
-spec = "cpu.md#3-算術"
+spec = "cpu.md#7-算術命令"
 statement = "ADD uses a sign-extended 16-bit immediate."
 cases = [
   "KAGURA-V1-ADD-IMM-MAX-POS",

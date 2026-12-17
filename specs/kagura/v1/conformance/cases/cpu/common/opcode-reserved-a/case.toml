@@ -3,7 +3,7 @@ version = 1
 id = "KAGURA-V1-COMMON-OPCODE-RESERVED-A"
 level = 3
 binary = "program.bin"
-spec = ["cpu.md#2-命令encoding", "cpu.md#9-fault処理"]
+spec = ["cpu.md#2-命令encoding", "cpu.md#4-状態遷移", "cpu.md#6-不正命令"]
 
 [image]
 load_address = 0x00000000

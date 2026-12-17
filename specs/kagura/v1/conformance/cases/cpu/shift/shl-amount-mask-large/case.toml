@@ -3,7 +3,7 @@ version = 1
 id = "KAGURA-V1-SHIFT-SHL-AMOUNT-MASK-LARGE"
 level = 2
 binary = "program.bin"
-spec = ["cpu.md#1-アーキテクチャ状態", "cpu.md#2-命令encoding", "cpu.md#5-shift命令"]
+spec = ["cpu.md#1-アーキテクチャ状態", "cpu.md#2-命令encoding", "cpu.md#9-shift命令"]
 
 [image]
 load_address = 0x00000000

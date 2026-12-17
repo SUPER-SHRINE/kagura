@@ -9,7 +9,7 @@ cases = ["KAGURA-V1-COMMON-RESET-001"]
 
 [[requirements]]
 id = "CPU-ENCODING-RESERVED-OPCODES"
-spec = "cpu.md#2-命令encoding"
+spec = "cpu.md#6-不正命令"
 statement = "Every opcode omitted from the instruction table produces INVALID_INSTRUCTION."
 cases = [
   "KAGURA-V1-COMMON-OPCODE-RESERVED-6",
@@ -20,19 +20,19 @@ cases = [
 
 [[requirements]]
 id = "CPU-FETCH-ALIGNMENT-FAULT"
-spec = "cpu.md#8-命令fetch"
+spec = "cpu.md#5-命令fetch"
 statement = "An unaligned PC produces UNALIGNED_PC before a bus access and preserves state."
 cases = ["KAGURA-V1-COMMON-PC-UNALIGNED-001"]
 
 [[requirements]]
 id = "CPU-FETCH-BUS-FAULT"
-spec = "cpu.md#8-命令fetch"
+spec = "cpu.md#5-命令fetch"
 statement = "A faulting aligned 32-bit instruction fetch produces BUS_FAULT and preserves state."
 cases = ["KAGURA-V1-COMMON-FETCH-FAULT-001"]
 
 [[requirements]]
 id = "CPU-FETCH-WIDTH-ENDIAN-PC"
-spec = "cpu.md#8-命令fetch"
+spec = "cpu.md#5-命令fetch"
 statement = "A successful instruction is fetched as one 32-bit little-endian access and sequential PC advances by four."
 cases = ["KAGURA-V1-ADD-BASIC"]
 
@@ -73,7 +73,7 @@ cases = [
 
 [[requirements]]
 id = "CPU-ADD-FORMULA"
-spec = "cpu.md#3-算術"
+spec = "cpu.md#7-算術命令"
 statement = "ADD sums both sources and a sign-extended immediate modulo 2^32."
 cases = [
   "KAGURA-V1-ADD-BASIC",
@@ -86,7 +86,7 @@ cases = [
 
 [[requirements]]
 id = "CPU-NAND-FORMULA-IMM"
-spec = "cpu.md#3-算術"
+spec = "cpu.md#7-算術命令"
 statement = "NAND computes the complement of the source conjunction and ignores imm."
 cases = [
   "KAGURA-V1-NAND-TRUTH-PATTERN",
@@ -97,7 +97,7 @@ cases = [
 
 [[requirements]]
 id = "CPU-MUL-LOW32-IMM"
-spec = "cpu.md#3-算術"
+spec = "cpu.md#7-算術命令"
 statement = "MUL returns low32 of the product, never faults on overflow, and ignores imm."
 cases = [
   "KAGURA-V1-MUL-BASIC",
@@ -111,7 +111,7 @@ cases = [
 
 [[requirements]]
 id = "CPU-SHIFT-AMOUNT"
-spec = "cpu.md#5-shift命令"
+spec = "cpu.md#9-shift命令"
 statement = "Shift amount is (rs2 + imm[4:0]) & 31."
 cases = [
   "KAGURA-V1-SHIFT-SHL-AMOUNT-0",
@@ -125,7 +125,7 @@ cases = [
 
 [[requirements]]
 id = "CPU-SHIFT-LOGICAL-RIGHT"
-spec = "cpu.md#5-shift命令"
+spec = "cpu.md#9-shift命令"
 statement = "Logical right shift supports amounts 0 through 31, masks wrapped amounts, and zero-fills."
 cases = [
   "KAGURA-V1-SHIFT-SHR-AMOUNT-0",
@@ -136,7 +136,7 @@ cases = [
 
 [[requirements]]
 id = "CPU-SHIFT-ARITHMETIC-RIGHT"
-spec = "cpu.md#5-shift命令"
+spec = "cpu.md#9-shift命令"
 statement = "Arithmetic right shift fills from original bit 31 and supports masked amounts 0 through 31."
 cases = [
   "KAGURA-V1-SHIFT-SAR-POSITIVE",
@@ -148,7 +148,7 @@ cases = [
 
 [[requirements]]
 id = "CPU-SHIFT-INVALID-ENCODING"
-spec = "cpu.md#5-shift命令"
+spec = "cpu.md#6-不正命令"
 statement = "Mode 01 and any nonzero imm[13:5] produce atomic INVALID_INSTRUCTION."
 cases = [
   "KAGURA-V1-SHIFT-INVALID-MODE-01",
