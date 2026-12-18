@@ -1,0 +1,97 @@
+format = "kagura-bus-conformance-case"
+version = 1
+id = "KAGURA-V1-BUS-PROBE-CROSS-FROM-UNMAPPED-FAULT"
+spec = ["bus.md#受理条件", "bus.md#状態遷移と原子性"]
+
+[[initial.devices]]
+id = "probe"
+state = { data0 = 0x44332211, data1 = 0x88776655, remaining_reads = 3, write_count = 0x00000017 }
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFFFF3
+width = 16
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFFFF3
+width = 16
+value = 0x0000FFE1
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFFFF1
+width = 32
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFFFF1
+width = 32
+value = 0xF0E1D2C3
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFFFF2
+width = 32
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFFFF2
+width = 32
+value = 0xF0E1D2C3
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFFFF3
+width = 32
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFFFF3
+width = 32
+value = 0xF0E1D2C3
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFFFF3
+width = 8
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFFFF4
+width = 32
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "ok"
+value = 0x44332211
+
+[[expected.devices]]
+id = "probe"
+state = { data0 = 0x44332211, data1 = 0x88776655, remaining_reads = 2, write_count = 0x00000017 }

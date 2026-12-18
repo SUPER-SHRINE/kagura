@@ -1,0 +1,75 @@
+format = "kagura-bus-conformance-case"
+version = 1
+id = "KAGURA-V1-BUS-PROBE-WRITES-ALL-WIDTHS"
+spec = ["bus.md#受理条件", "bus.md#状態遷移と原子性", "bus.md#バイト順"]
+
+[[initial.devices]]
+id = "probe"
+state = { data0 = 0x44332211, data1 = 0x88776655, remaining_reads = 8, write_count = 0xFFFFFFFF }
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFFFF8
+width = 32
+value = 0xAABBCCDD
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFFFF4
+width = 8
+value = 0xFEDCBAA1
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFFFF4
+width = 8
+value = 0xFEDCBAA1
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFFFF5
+width = 16
+value = 0x1234BEEF
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFFFF4
+width = 8
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFFFF5
+width = 16
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFFFF8
+width = 32
+
+[[expected.transactions]]
+result = "ok"
+
+[[expected.transactions]]
+result = "ok"
+
+[[expected.transactions]]
+result = "ok"
+
+[[expected.transactions]]
+result = "ok"
+
+[[expected.transactions]]
+result = "ok"
+value = 0x000000A1
+
+[[expected.transactions]]
+result = "ok"
+value = 0x0000BEEF
+
+[[expected.transactions]]
+result = "ok"
+value = 0xAABBCCDD
+
+[[expected.devices]]
+id = "probe"
+state = { data0 = 0x44BEEFA1, data1 = 0xAABBCCDD, remaining_reads = 5, write_count = 0x00000003 }

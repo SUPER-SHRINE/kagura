@@ -1,0 +1,6 @@
+# KAGURA-V1-LDH-PROBE-UNALIGNED-NO-DATA-ACCESS
+
+word = 0x53100000
+bytes = 0x00 0x00 0x10 0x53
+fields = op=0x5 (LDH) rd=r3 rs1=r1 rs2=r0 imm=0x0000
+expectation = LDH computes the unaligned Probe address 0xFFFFFFF5 and faults before a data read. Only the fetch consumes a read.

@@ -1,0 +1,110 @@
+format = "kagura-conformance-case"
+version = 1
+id = "KAGURA-V1-COMMON-PROBE-STORES-ALL-WIDTHS"
+level = 3
+binary = "program.bin"
+spec = ["cpu.md#10-loadstore命令", "cpu.md#12-初期化と実行列", "cpu.md#13-bus-trace", "bus.md#状態遷移と原子性", "bus.md#バイト順"]
+
+[image]
+load_address = 0x00000000
+
+[initial]
+pc = 0x00000000
+
+[initial.registers]
+r0 = 0x00000000
+r1 = 0x11111111
+r2 = 0x22222222
+r3 = 0xA1B2C3D4
+r4 = 0xE5F6A7B8
+r5 = 0x12345678
+r6 = 0x66666666
+r7 = 0x77777777
+r8 = 0x88888888
+r9 = 0x99999999
+r10 = 0xAAAAAAAA
+r11 = 0xBBBBBBBB
+r12 = 0xCCCCCCCC
+r13 = 0xDDDDDDDD
+r14 = 0xEEEEEEEE
+r15 = 0xFFFFFFFF
+
+[[initial.devices]]
+id = "probe"
+state = { data0 = 0x44332211, data1 = 0x88776655, remaining_reads = 1, write_count = 0x0000001D }
+
+[execution]
+until = "steps"
+steps = 3
+max_steps = 3
+
+[expected.termination]
+kind = "steps"
+retired = 3
+
+[expected.state]
+pc = 0x0000000C
+
+[expected.state.registers]
+r0 = 0x00000000
+r1 = 0x11111111
+r2 = 0x22222222
+r3 = 0xA1B2C3D4
+r4 = 0xE5F6A7B8
+r5 = 0x12345678
+r6 = 0x66666666
+r7 = 0x77777777
+r8 = 0x88888888
+r9 = 0x99999999
+r10 = 0xAAAAAAAA
+r11 = 0xBBBBBBBB
+r12 = 0xCCCCCCCC
+r13 = 0xDDDDDDDD
+r14 = 0xEEEEEEEE
+r15 = 0xFFFFFFFF
+
+[[expected.bus]]
+operation = "read"
+address = 0x00000000
+width = 32
+result = "ok"
+value = 0x8300FFF5
+
+[[expected.bus]]
+operation = "write"
+address = 0xFFFFFFF5
+width = 8
+result = "ok"
+value = 0x000000D4
+
+[[expected.bus]]
+operation = "read"
+address = 0x00000004
+width = 32
+result = "ok"
+value = 0x9400FFF6
+
+[[expected.bus]]
+operation = "write"
+address = 0xFFFFFFF6
+width = 16
+result = "ok"
+value = 0x0000A7B8
+
+[[expected.bus]]
+operation = "read"
+address = 0x00000008
+width = 32
+result = "ok"
+value = 0xB500FFF8
+
+[[expected.bus]]
+operation = "write"
+address = 0xFFFFFFF8
+width = 32
+result = "ok"
+value = 0x12345678
+
+[[expected.devices]]
+id = "probe"
+state = { data0 = 0xA7B8D411, data1 = 0x12345678, remaining_reads = 1, write_count = 0x00000020 }

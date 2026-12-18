@@ -9,8 +9,8 @@ mod tests;
 pub use report::{CaseResult, Mismatch, Summary};
 
 use conformance_machine::{
-    BusEvent as ActualBusEvent, ConformanceMachine, HIGH_ROM_BASE, RAM_BASE, RAM_SIZE,
-    REPORTER_BASE, ReporterState,
+    BusEvent as ActualBusEvent, ConformanceMachine, HIGH_ROM_BASE, PROBE_A_BASE, PROBE_B_BASE,
+    ProbeState, RAM_BASE, RAM_SIZE, REPORTER_BASE, ReporterState,
 };
 use kagura::{AccessOperation, AccessWidth, Fault};
 use model::{BusCase, BusEvent, CpuCase, DeviceState, Initial, MemoryRange, Transaction};
@@ -76,9 +76,10 @@ fn run_cpu_file(path: &Path) -> Result<CaseResult, String> {
     let binary_path = safe_case_file(path, &case.binary)?;
     let binary = fs::read(&binary_path)
         .map_err(|error| format!("cannot read {}: {error}", binary_path.display()))?;
+    let image = prepare_cpu_image(&case, &binary)?;
 
     let mut machine = ReferenceMachine::new()?;
-    machine.setup_cpu(&case, &binary)?;
+    machine.setup_cpu(&case, image)?;
     let actual = machine.execute(&case)?;
     let mismatches = machine.compare_cpu(&case, &actual)?;
     Ok(CaseResult::finished(
@@ -125,9 +126,6 @@ fn validate_cpu_case(case: &CpuCase) -> Result<(), String> {
     }
     if !(1..=3).contains(&case.level) || case.id.is_empty() || case.spec.is_empty() {
         return Err("invalid CPU case header".into());
-    }
-    if !matches!(case.image.load_address, RAM_BASE | HIGH_ROM_BASE) {
-        return Err("image.load_address must be 0 or 0xFFFFFFFC".into());
     }
     validate_initial(&case.initial, case.level == 3)?;
     if case.execution.max_steps == 0 {
@@ -204,6 +202,7 @@ fn validate_devices(devices: &[DeviceState], allow: bool) -> Result<(), String> 
         }
         let expected: &[&str] = match device.id.as_str() {
             "reporter" => &["status", "case_id", "detail", "reserved"],
+            "probe" => &["data0", "data1", "remaining_reads", "write_count"],
             "high-rom" => &["word"],
             other => return Err(format!("unknown device `{other}`")),
         };
@@ -238,6 +237,48 @@ fn validate_transaction(transaction: &Transaction) -> Result<(), String> {
     }
 }
 
+enum CpuImage<'a> {
+    Ram(&'a [u8]),
+    ProbeA(u32),
+    ProbeB(u32),
+    HighRom(u32),
+}
+
+fn prepare_cpu_image<'a>(case: &CpuCase, binary: &'a [u8]) -> Result<CpuImage<'a>, String> {
+    match case.image.load_address {
+        RAM_BASE if binary.len() <= RAM_SIZE as usize => Ok(CpuImage::Ram(binary)),
+        RAM_BASE => Err("binary does not fit in Test RAM".into()),
+        HIGH_ROM_BASE => {
+            let bytes = binary
+                .try_into()
+                .map_err(|_| "High Test ROM binary must be exactly four bytes")?;
+            Ok(CpuImage::HighRom(u32::from_le_bytes(bytes)))
+        }
+        PROBE_A_BASE | PROBE_B_BASE => {
+            let bytes = binary
+                .try_into()
+                .map_err(|_| "Test Probe binary must be exactly four bytes")?;
+            let word = u32::from_le_bytes(bytes);
+            let (field, image) = if case.image.load_address == PROBE_A_BASE {
+                ("data0", CpuImage::ProbeA(word))
+            } else {
+                ("data1", CpuImage::ProbeB(word))
+            };
+            if let Some(probe) = case
+                .initial
+                .devices
+                .iter()
+                .find(|device| device.id == "probe")
+                && probe.state[field] != word
+            {
+                return Err(format!("binary image conflicts with initial probe.{field}"));
+            }
+            Ok(image)
+        }
+        _ => Err("image.load_address must be 0, 0xFFFFFFF4, 0xFFFFFFF8, or 0xFFFFFFFC".into()),
+    }
+}
+
 struct ReferenceMachine {
     machine: ConformanceMachine,
 }
@@ -249,20 +290,23 @@ impl ReferenceMachine {
         })
     }
 
-    fn setup_cpu(&mut self, case: &CpuCase, binary: &[u8]) -> Result<(), String> {
-        if case.image.load_address == RAM_BASE {
-            if binary.len() > RAM_SIZE as usize {
-                return Err("binary does not fit in Test RAM".into());
+    fn setup_cpu(&mut self, case: &CpuCase, image: CpuImage<'_>) -> Result<(), String> {
+        match image {
+            CpuImage::Ram(bytes) => self
+                .machine
+                .load_ram(bytes)
+                .map_err(|_| "binary load failed")?,
+            CpuImage::HighRom(word) => self.machine.set_high_rom_word(word),
+            CpuImage::ProbeA(word) => {
+                let mut probe = self.machine.probe();
+                probe.data0 = word;
+                self.machine.restore_probe(probe);
             }
-            self.machine
-                .load_ram(binary)
-                .map_err(|_| "binary load failed")?;
-        } else {
-            if binary.len() != 4 {
-                return Err("High Test ROM binary must be exactly four bytes".into());
+            CpuImage::ProbeB(word) => {
+                let mut probe = self.machine.probe();
+                probe.data1 = word;
+                self.machine.restore_probe(probe);
             }
-            self.machine
-                .set_high_rom_word(u32::from_le_bytes(binary.try_into().unwrap()));
         }
         self.setup_common(&case.initial)?;
         if let Some(pc) = case.initial.pc {
@@ -338,7 +382,9 @@ impl ReferenceMachine {
         let mut out = Vec::new();
         actual.compare(&case.expected.termination, &mut out);
         if let Some(state) = &case.expected.state {
-            compare_option("state.pc", state.pc, Some(self.machine.pc()), &mut out);
+            if let Some(pc) = state.pc {
+                compare_value("state.pc", json!(pc), json!(self.machine.pc()), &mut out);
+            }
             for (name, expected) in &state.registers {
                 compare_value(
                     format!("state.registers.{name}"),
@@ -442,6 +488,12 @@ impl ReferenceMachine {
                     reserved: device.state["reserved"],
                 });
             }
+            "probe" => self.machine.restore_probe(ProbeState {
+                data0: device.state["data0"],
+                data1: device.state["data1"],
+                remaining_reads: device.state["remaining_reads"],
+                write_count: device.state["write_count"],
+            }),
             "high-rom" => self.machine.set_high_rom_word(device.state["word"]),
             _ => return Err(format!("unknown device `{}`", device.id)),
         }
@@ -457,6 +509,13 @@ impl ReferenceMachine {
                 state.insert("case_id".into(), reporter.case_id);
                 state.insert("detail".into(), reporter.detail);
                 state.insert("reserved".into(), reporter.reserved);
+            }
+            "probe" => {
+                let probe = self.machine.probe();
+                state.insert("data0".into(), probe.data0);
+                state.insert("data1".into(), probe.data1);
+                state.insert("remaining_reads".into(), probe.remaining_reads);
+                state.insert("write_count".into(), probe.write_count);
             }
             "high-rom" => {
                 state.insert("word".into(), self.machine.high_rom_word());

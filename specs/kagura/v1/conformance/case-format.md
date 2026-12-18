@@ -58,11 +58,18 @@ CPU caseは論理的な`image` tableを必ず持つ。
 load_address = 0x00000000
 ```
 
-`load_address`は`0x00000000`または`0xFFFFFFFC`とする。\
-省略時は`0x00000000`とする。
+`load_address`には次のいずれかを指定し、省略時は`0x00000000`とする。
 
 - `0x00000000`ではbinaryの全byteがTest RAM内に収まらなければならず、binary sizeは`0`でもよく、4の倍数である必要もない
+- `0xFFFFFFF4`と`0xFFFFFFF8`ではbinary sizeを正確に4 byteとし、[Test Probe](./machine.md#9-test-probe)の領域AとBへそれぞれ配置する
 - `0xFFFFFFFC`ではbinary sizeを正確に4 byteとし、High Test ROMへ配置する
+
+binaryはhostが指定先に配置し、PCは[初期状態](#4-初期状態)に従って設定する。\
+Test Probeに配置した4 byteは、領域Aなら`data0`、領域Bなら`data1`のlittle-endian表現となる。
+
+binaryをTest Probeに配置し、かつ[`initial.devices`](#9-device状態)で`probe`を指定する場合、対応するfieldの値はbinaryの4 byteをlittle-endianで解釈した値と一致しなければならない。\
+値が異なるcaseはsuite errorとする。\
+`probe`の指定を省略した場合は、Test Probeのreset状態にbinaryの配置だけを適用する。
 
 ## 4. 初期状態
 
@@ -242,6 +249,24 @@ state = { status = 0, case_id = 0x11223344, detail = 0x55667788, reserved = 0 }
 - device IDとstate fieldの完全性は[machineのdevice状態](./machine.md#6-device状態)に従う
 - setupとsnapshotはhost操作であり、bus traceに含めない
 - `expected.devices`を記載した場合、指定deviceの全state fieldを完全一致させる
+
+次は、`0x7300FFF8`（`LDW r3, r0, r0, -8`）を格納した4 byteのbinary（`F8 FF 00 73`）を使う、Level 3 caseのsetup部分である。
+
+```toml
+[image]
+load_address = 0xFFFFFFF8
+
+[initial]
+pc = 0xFFFFFFF8
+
+[[initial.devices]]
+id = "probe"
+state = { data0 = 0, data1 = 0x7300FFF8, remaining_reads = 1, write_count = 0 }
+```
+
+命令fetchで`remaining_reads`が`0`になり、同じaddressからのloadは`BUS_FAULT`で停止する。\
+retired countは`0`のままで、PCとregisterは命令開始時の値を保持する。\
+停止後のTest Probeには、成功したfetchによる変更が残る。
 
 ## 10. 完全な例
 

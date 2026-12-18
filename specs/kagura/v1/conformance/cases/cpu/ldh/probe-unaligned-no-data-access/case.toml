@@ -1,0 +1,79 @@
+format = "kagura-conformance-case"
+version = 1
+id = "KAGURA-V1-LDH-PROBE-UNALIGNED-NO-DATA-ACCESS"
+level = 3
+binary = "program.bin"
+spec = ["cpu.md#10-loadstore命令", "cpu.md#4-状態遷移", "cpu.md#5-命令fetch", "cpu.md#13-bus-trace", "bus.md#状態遷移と原子性"]
+
+[image]
+load_address = 0xFFFFFFF8
+
+[initial]
+pc = 0xFFFFFFF8
+
+[initial.registers]
+r0 = 0x00000000
+r1 = 0xFFFFFFF5
+r2 = 0x22222222
+r3 = 0x33333333
+r4 = 0x44444444
+r5 = 0x55555555
+r6 = 0x66666666
+r7 = 0x77777777
+r8 = 0x88888888
+r9 = 0x99999999
+r10 = 0xAAAAAAAA
+r11 = 0xBBBBBBBB
+r12 = 0xCCCCCCCC
+r13 = 0xDDDDDDDD
+r14 = 0xEEEEEEEE
+r15 = 0xFFFFFFFF
+
+[[initial.devices]]
+id = "probe"
+state = { data0 = 0x44332211, data1 = 0x53100000, remaining_reads = 3, write_count = 0x0000000F }
+
+[execution]
+until = "fault"
+max_steps = 1
+
+[expected.termination]
+kind = "fault"
+fault = "UNALIGNED_ACCESS"
+faulting_pc = 0xFFFFFFF8
+address = 0xFFFFFFF5
+width = 16
+operation = "load"
+retired = 0
+
+[expected.state]
+pc = 0xFFFFFFF8
+
+[expected.state.registers]
+r0 = 0x00000000
+r1 = 0xFFFFFFF5
+r2 = 0x22222222
+r3 = 0x33333333
+r4 = 0x44444444
+r5 = 0x55555555
+r6 = 0x66666666
+r7 = 0x77777777
+r8 = 0x88888888
+r9 = 0x99999999
+r10 = 0xAAAAAAAA
+r11 = 0xBBBBBBBB
+r12 = 0xCCCCCCCC
+r13 = 0xDDDDDDDD
+r14 = 0xEEEEEEEE
+r15 = 0xFFFFFFFF
+
+[[expected.bus]]
+operation = "read"
+address = 0xFFFFFFF8
+width = 32
+result = "ok"
+value = 0x53100000
+
+[[expected.devices]]
+id = "probe"
+state = { data0 = 0x44332211, data1 = 0x53100000, remaining_reads = 2, write_count = 0x0000000F }

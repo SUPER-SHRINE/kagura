@@ -1,0 +1,6 @@
+# KAGURA-V1-STW-PROBE-NEXT-FETCH-EXHAUSTED
+
+word = 0xB3100000
+bytes = 0x00 0x00 0x10 0xB3
+fields = op=0xB (STW) rd=r3 rs1=r1 rs2=r0 imm=0x0000
+expectation = STW fetch consumes the final read. The write puts 0x0400007F in region B and retires. The next fetch at region B faults, preserving the committed store.

@@ -1,0 +1,78 @@
+format = "kagura-conformance-case"
+version = 1
+id = "KAGURA-V1-COMMON-PROBE-FETCH-EXHAUSTED"
+level = 3
+binary = "program.bin"
+spec = ["cpu.md#5-命令fetch", "cpu.md#13-bus-trace", "cpu.md#4-状態遷移", "bus.md#受理条件"]
+
+[image]
+load_address = 0xFFFFFFF4
+
+[initial]
+pc = 0xFFFFFFF4
+
+[initial.registers]
+r0 = 0x00000000
+r1 = 0x11111111
+r2 = 0x22222222
+r3 = 0x33333333
+r4 = 0x44444444
+r5 = 0x55555555
+r6 = 0x66666666
+r7 = 0x77777777
+r8 = 0x88888888
+r9 = 0x99999999
+r10 = 0xAAAAAAAA
+r11 = 0xBBBBBBBB
+r12 = 0xCCCCCCCC
+r13 = 0xDDDDDDDD
+r14 = 0xEEEEEEEE
+r15 = 0xFFFFFFFF
+
+[[initial.devices]]
+id = "probe"
+state = { data0 = 0x0312FFFE, data1 = 0x89ABCDEF, remaining_reads = 0, write_count = 0x00000009 }
+
+[execution]
+until = "fault"
+max_steps = 1
+
+[expected.termination]
+kind = "fault"
+fault = "BUS_FAULT"
+faulting_pc = 0xFFFFFFF4
+address = 0xFFFFFFF4
+width = 32
+operation = "fetch"
+retired = 0
+
+[expected.state]
+pc = 0xFFFFFFF4
+
+[expected.state.registers]
+r0 = 0x00000000
+r1 = 0x11111111
+r2 = 0x22222222
+r3 = 0x33333333
+r4 = 0x44444444
+r5 = 0x55555555
+r6 = 0x66666666
+r7 = 0x77777777
+r8 = 0x88888888
+r9 = 0x99999999
+r10 = 0xAAAAAAAA
+r11 = 0xBBBBBBBB
+r12 = 0xCCCCCCCC
+r13 = 0xDDDDDDDD
+r14 = 0xEEEEEEEE
+r15 = 0xFFFFFFFF
+
+[[expected.bus]]
+operation = "read"
+address = 0xFFFFFFF4
+width = 32
+result = "fault"
+
+[[expected.devices]]
+id = "probe"
+state = { data0 = 0x0312FFFE, data1 = 0x89ABCDEF, remaining_reads = 0, write_count = 0x00000009 }

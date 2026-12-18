@@ -133,7 +133,7 @@ try {
     $version = & (Join-Path $app 'kagura.exe') --version
     if ($LASTEXITCODE -ne 0 -or $version -cne 'kagura 0.2.0') { throw "version不一致: $version" }
     $conformance = & (Join-Path $app 'kagura.exe') conformance (Join-Path $app 'specs/kagura/v1/conformance')
-    if ($LASTEXITCODE -ne 0 -or -not ($conformance -match '^248 cases: 248 passed, 0 failed, 0 errors$')) { throw 'インストール済み適合試験に失敗しました。' }
+    if ($LASTEXITCODE -ne 0 -or -not ($conformance -match '^269 cases: 269 passed, 0 failed, 0 errors$')) { throw 'インストール済み適合試験に失敗しました。' }
     $obsolete = Join-Path $app 'obsolete.txt'
     if (-not (Test-Path -LiteralPath $obsolete)) { throw '旧インストーラーの管理対象ファイルがありません。' }
     $sentinel = Join-Path $app 'user-added.txt'

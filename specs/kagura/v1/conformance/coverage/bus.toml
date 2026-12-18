@@ -2,7 +2,13 @@
 id = "BUS-WIDTHS-ENDIANNESS"
 spec = "bus.md#アクセス"
 statement = "The bus supports 8-, 16-, and 32-bit accesses and represents multi-byte values little-endian."
-cases = ["KAGURA-V1-BUS-RAM-LITTLE-ENDIAN", "KAGURA-V1-BUS-RAM-UNALIGNED", "KAGURA-V1-BUS-RAM-LAST-BYTE-WIDTH-BOUNDARIES"]
+cases = [
+  "KAGURA-V1-BUS-RAM-LITTLE-ENDIAN",
+  "KAGURA-V1-BUS-RAM-UNALIGNED",
+  "KAGURA-V1-BUS-RAM-LAST-BYTE-WIDTH-BOUNDARIES",
+  "KAGURA-V1-BUS-PROBE-READS-ALL-WIDTHS",
+  "KAGURA-V1-BUS-PROBE-WRITES-ALL-WIDTHS",
+]
 
 [[requirements]]
 id = "BUS-UNMAPPED-FAULT"
@@ -14,7 +20,11 @@ cases = ["KAGURA-V1-BUS-UNMAPPED-READS", "KAGURA-V1-BUS-UNMAPPED-WRITES"]
 id = "BUS-MULTIBYTE-INDIVISIBLE"
 spec = "bus.md#アクセス"
 statement = "A multi-byte access is delivered as one operation and is not split into byte accesses."
-cases = ["KAGURA-V1-BUS-REPORTER-WRITE32"]
+cases = [
+  "KAGURA-V1-BUS-REPORTER-WRITE32",
+  "KAGURA-V1-BUS-PROBE-READS-ALL-WIDTHS",
+  "KAGURA-V1-BUS-PROBE-WRITES-ALL-WIDTHS",
+]
 
 [[requirements]]
 id = "BUS-WRITE-COMMIT"
@@ -46,3 +56,26 @@ id = "BUS-REPORTER-ACCESS-ATOMIC"
 spec = "bus.md#アクセス"
 statement = "A request rejected by the device faults without changing bus state. The test Reporter rejects reads, 8-bit and 16-bit writes, and unaligned 32-bit writes. Its snapshot retains all four registers after earlier successful writes."
 cases = ["KAGURA-V1-BUS-REPORTER-ACCESS-CONTRACT"]
+
+[[requirements]]
+id = "BUS-ASSIGNED-REGION-BOUNDARIES"
+spec = "bus.md#受理条件"
+statement = "The whole request faults when any byte falls outside the starting region or when the request starts at an unmapped address. Adjacent regions of the same device are distinct."
+cases = [
+  "KAGURA-V1-BUS-PROBE-CROSS-REGION-FAULT",
+  "KAGURA-V1-BUS-PROBE-CROSS-INTO-ROM-FAULT",
+  "KAGURA-V1-BUS-PROBE-CROSS-FROM-UNMAPPED-FAULT",
+]
+
+[[requirements]]
+id = "BUS-READ-WRITE-DEVICE-STATE"
+spec = "bus.md#状態遷移と原子性"
+statement = "A successful access applies its complete state change once. A faulting read or write preserves the state immediately before that request."
+cases = [
+  "KAGURA-V1-BUS-PROBE-READS-ALL-WIDTHS",
+  "KAGURA-V1-BUS-PROBE-WRITES-ALL-WIDTHS",
+  "KAGURA-V1-BUS-PROBE-READ-EXHAUSTION",
+  "KAGURA-V1-BUS-PROBE-CROSS-REGION-FAULT",
+  "KAGURA-V1-BUS-PROBE-CROSS-INTO-ROM-FAULT",
+  "KAGURA-V1-BUS-PROBE-CROSS-FROM-UNMAPPED-FAULT",
+]
