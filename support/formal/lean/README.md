@@ -21,6 +21,10 @@
 | [`Kagura.V1.Bus`](Kagura/V1/Bus.lean) | 要求、応答、領域受理、状態遷移、幅付き値のゼロ拡張、little-endian byte 抽出と組み立て |
 | [`Kagura.V1.BusTrace`](Kagura/V1/BusTrace.lean) | access応答から作る順序付きbus履歴 |
 | [`Kagura.V1.RAM`](Kagura/V1/RAM.lean) | 64 KiB Test RAM の具体的な machine |
+| [`Kagura.V1.Conformance.Probe`](Kagura/V1/Conformance/Probe.lean) | Test Probe A/Bで共有する状態、幅付きread/write、残数とcounter |
+| [`Kagura.V1.Conformance.Reporter`](Kagura/V1/Conformance/Reporter.lean) | Reporterのregister、受理条件、STATUS値のevent分類 |
+| [`Kagura.V1.Conformance.HighROM`](Kagura/V1/Conformance/HighROM.lean) | High Test ROMの通常readと上限超過時の試験用応答 |
+| [`Kagura.V1.Conformance.Machine`](Kagura/V1/Conformance/Machine.lean) | 固定address map、Test RAM/deviceの合成machine、試験用接続 |
 | [`Kagura.V1.Proofs.Word`](Kagura/V1/Proofs/Word.lean) | bit 抽出の算術式と値域、bit 列の存在と一意性、計算例 |
 | [`Kagura.V1.Proofs.CPU.State`](Kagura/V1/Proofs/CPU/State.lean) | reset値、r0固定、register書き込み、PC整列とwraparound |
 | [`Kagura.V1.Proofs.CPU.Encoding`](Kagura/V1/Proofs/CPU/Encoding.lean) | 各fieldの配置・抽出、opcode対応、命令encodingとdecodingの往復 |
@@ -36,12 +40,36 @@
 | [`Kagura.V1.Proofs.Bus`](Kagura/V1/Proofs/Bus.lean) | 領域受理、状態遷移、byte 列の往復性と計算例 |
 | [`Kagura.V1.Proofs.BusTrace`](Kagura/V1/Proofs/BusTrace.lean) | bus履歴の応答、state、順序と値の対応 |
 | [`Kagura.V1.Proofs.RAM`](Kagura/V1/Proofs/RAM.lean) | Test RAM の読み書き、little-endian、原子性の性質 |
+| [`Kagura.V1.Proofs.Conformance.Probe`](Kagura/V1/Proofs/Conformance/Probe.lean) | Probe全幅little-endian、部分更新、残数消費、counter wrap |
+| [`Kagura.V1.Proofs.Conformance.Reporter`](Kagura/V1/Proofs/Conformance/Reporter.lean) | Reporter受理条件、register更新、成功STATUS writeのevent |
+| [`Kagura.V1.Proofs.Conformance.HighROM`](Kagura/V1/Proofs/Conformance/HighROM.lean) | ROMの受理範囲、通常read、上限超過分類と状態保持 |
+| [`Kagura.V1.Proofs.Conformance.Machine`](Kagura/V1/Proofs/Conformance/Machine.lean) | 全address map、device配線、boundary Fault、CPU/Bus合成例 |
 
 アドレスの割当て、デバイスによる要求の受理、成功時の値と状態は `Machine` が定めます。\
 `accept` は、全byteが同じ割当て領域に属することと、そのデバイスが要求全体を受理することの論理積です。
 
 [Busの証明](Kagura/V1/Proofs/Bus.lean)は、32-bit範囲内の整数アドレスで領域IDが保たれ、同一領域条件から要求終端が上限以下になることを示します。\
 [RAMの証明](Kagura/V1/Proofs/RAM.lean)では、成功した読み書きのbyteとメモリ状態の対応を幅8・16・32 bitごとに確認できます。
+
+## 適合試験機
+
+[`Conformance.machine`](Kagura/V1/Conformance/Machine.lean) は、既存の [Test RAM](Kagura/V1/RAM.lean) と3つのデバイスを組み合わせた `Machine Conformance.State` です。\
+[試験機の証明](Kagura/V1/Proofs/Conformance/Machine.lean)では、[アドレス表](../../../specs/kagura/v1/conformance/machine.md#2-address-map)の5つの領域と未割当て範囲、各要求の受理条件と状態更新を確認できます。
+
+`Conformance.connectedAccess` は試験用接続に要求が届いたときの応答、`access Conformance.machine` は Bus の領域検査を含む応答を表します。
+
+- [Test Probe](Kagura/V1/Conformance/Probe.lean) の領域 A と B は読み取り残数と書き込み回数を共有
+  - 読み取り残数が正なら、A から B にまたがる読み取りは試験用接続で1回分を消費し、Bus 経由では状態を保って `Fault`
+- [High Test ROM](Kagura/V1/Conformance/HighROM.lean) の通常の読み取りは `0xFFFFFFFC` からの32ビットに限定
+  - 上限超過時は試験用接続で読み取り値0または書き込み成功を返し、Bus 経由では `Fault` となり、どちらも状態を保持
+- [Test Reporter](Kagura/V1/Conformance/Reporter.lean) は `STATUS`、`CASE_ID`、`DETAIL` への整列した32ビット書き込みを受理
+  - `STATUS` への書き込み成功時にだけ、値を PASS、FAIL、無効な報告のいずれかに分類
+
+`cpu_probe_ldw_three_cases` は、Lean の CPU モデルで `0xFFFFFFF8` に置いた `LDW`（`0x7300FFF8`）が自分自身を読み込む1ステップを扱います。\
+読み取り残数が0なら命令取得で停止し、1なら取得後のデータ読み取りで停止し、2以上なら両方が成功することを Bus trace と併せて証明します。
+
+形式化の対象は試験機のデバイス、アドレス割当て、CPU と Bus を組み合わせた1ステップです。\
+個々のケースの検証、TOML の解析、runner の実行ループはこの範囲に含めていません。
 
 ## CPU
 
