@@ -23,8 +23,9 @@ load_address = 0
 fn run_cpu(case: &CpuCase, words: &[u32]) -> (ReferenceMachine, ActualTermination, Vec<Mismatch>) {
     validate_cpu_case(case).unwrap();
     let binary: Vec<_> = words.iter().flat_map(|word| word.to_le_bytes()).collect();
+    let image = prepare_cpu_image(case, &binary).unwrap();
     let mut machine = ReferenceMachine::new().unwrap();
-    machine.setup_cpu(case, &binary).unwrap();
+    machine.setup_cpu(case, image).unwrap();
     let actual = machine.execute(case).unwrap();
     let mismatches = machine.compare_cpu(case, &actual).unwrap();
     (machine, actual, mismatches)
@@ -251,4 +252,134 @@ fn host_setup_accepts_nonzero_reporter_reserved_and_snapshot_matches() {
         ),
     );
     assert!(run_cpu(&cpu, &[0]).2.is_empty());
+}
+
+#[test]
+fn probe_device_state_requires_all_fields_and_level_three_for_cpu_cases() {
+    let state =
+        "id = 'probe'\nstate = { data0 = 0, data1 = 0, remaining_reads = 8, write_count = 0 }";
+    for header in ["[[initial.devices]]", "[[expected.devices]]"] {
+        for invalid in [
+            state.replace(", data1 = 0", ""),
+            state.replace("data1 = 0", "unknown = 0"),
+        ] {
+            let entry = format!("{header}\n{invalid}");
+            let case = if header == "[[initial.devices]]" {
+                bus_case(&entry, "").unwrap()
+            } else {
+                bus_case("", &entry).unwrap()
+            };
+            assert!(
+                validate_bus_case(&case)
+                    .unwrap_err()
+                    .contains("invalid state fields")
+            );
+        }
+    }
+    for invalid in [
+        state.replace("data1 = 0", "data1 = 0, data1 = 1"),
+        state.replace("data1 = 0", "data1 = 0x100000000"),
+    ] {
+        assert!(bus_case(&format!("[[initial.devices]]\n{invalid}"), "").is_err());
+    }
+
+    let initial = format!("[[initial.devices]]\n{state}");
+    let termination = "[expected.termination]\nkind = 'steps'";
+    let expected = format!("{termination}\n[[expected.devices]]\n{state}");
+    let execution = "until = 'steps'\nsteps = 1\nmax_steps = 1";
+    for mut case in [
+        cpu_case(&initial, execution, termination),
+        cpu_case("", execution, &expected),
+    ] {
+        validate_cpu_case(&case).unwrap();
+        for level in 1..=2 {
+            case.level = level;
+            assert!(
+                validate_cpu_case(&case)
+                    .unwrap_err()
+                    .contains("only valid at Level 3")
+            );
+        }
+    }
+}
+
+#[test]
+fn probe_image_requires_exact_size_and_agreement_with_explicit_state() {
+    let mut case = cpu_case(
+        "[[initial.devices]]\nid = 'probe'\nstate = { data0 = 0x44332211, data1 = 0x88776655, remaining_reads = 1, write_count = 9 }",
+        "until = 'steps'\nsteps = 1\nmax_steps = 1",
+        "[expected.termination]\nkind = 'steps'",
+    );
+    validate_cpu_case(&case).unwrap();
+    for (address, field, bytes) in [
+        (PROBE_A_BASE, "data0", [0x11, 0x22, 0x33, 0x44]),
+        (PROBE_B_BASE, "data1", [0x55, 0x66, 0x77, 0x88]),
+    ] {
+        case.image.load_address = address;
+        assert!(prepare_cpu_image(&case, &bytes).is_ok());
+        for wrong_size in [&bytes[..3], &[0; 5][..]] {
+            assert!(matches!(
+                prepare_cpu_image(&case, wrong_size),
+                Err(error) if error == "Test Probe binary must be exactly four bytes"
+            ));
+        }
+        assert!(matches!(
+            prepare_cpu_image(&case, &[0; 4]),
+            Err(error) if error == format!("binary image conflicts with initial probe.{field}")
+        ));
+    }
+}
+
+#[test]
+fn probe_image_uses_reset_state_without_an_explicit_probe_state() {
+    let word = 0x0300_0123;
+    for (address, data0, data1) in [(PROBE_A_BASE, word, 0), (PROBE_B_BASE, 0, word)] {
+        let mut case = cpu_case(
+            &format!("[initial]\npc = {address}"),
+            "until = 'steps'\nsteps = 1\nmax_steps = 1",
+            &format!(
+                "[expected.termination]\nkind = 'steps'\n[expected.state.registers]\nr3 = 0x123\n[[expected.devices]]\nid = 'probe'\nstate = {{ data0 = {data0}, data1 = {data1}, remaining_reads = 7, write_count = 0 }}"
+            ),
+        );
+        case.image.load_address = address;
+        let (mut machine, actual, mismatches) = run_cpu(&case, &[word]);
+        assert!(mismatches.is_empty(), "{mismatches:?}");
+        case.expected.state.as_mut().unwrap().pc = Some(address);
+        let mismatches = machine.compare_cpu(&case, &actual).unwrap();
+        assert_eq!(mismatches.len(), 1, "{mismatches:?}");
+        assert_eq!(mismatches[0].path, "state.pc");
+        assert_eq!(mismatches[0].expected, json!(address));
+        assert_eq!(mismatches[0].actual, json!(address + 4));
+        assert_eq!(
+            machine.machine.trace(),
+            &[ActualBusEvent {
+                operation: "read",
+                address,
+                width: 32,
+                result: "ok",
+                value: Some(word),
+            }]
+        );
+    }
+}
+
+#[test]
+fn bus_probe_snapshot_reports_observed_state_after_transactions() {
+    let mut case = bus_case(
+        "[[initial.devices]]\nid = 'probe'\nstate = { data0 = 0x44332211, data1 = 0x88776655, remaining_reads = 2, write_count = 9 }",
+        "[[expected.devices]]\nid = 'probe'\nstate = { data0 = 0x44332211, data1 = 0x88776655, remaining_reads = 2, write_count = 9 }",
+    )
+    .unwrap();
+    case.transactions[0].address = PROBE_B_BASE;
+    case.expected.transactions[0].value = Some(0x55);
+    validate_bus_case(&case).unwrap();
+    let mut machine = ReferenceMachine::new().unwrap();
+    machine.setup_common(&case.initial).unwrap();
+    let actual = machine.execute_transactions(&case.transactions).unwrap();
+    let mismatches = machine.compare_bus(&case, &actual).unwrap();
+    assert_eq!(mismatches.len(), 1, "{mismatches:?}");
+    assert_eq!(mismatches[0].path, "devices.probe.remaining_reads");
+    assert_eq!(mismatches[0].expected, json!(2));
+    assert_eq!(mismatches[0].actual, json!(1));
+    assert!(machine.machine.trace().is_empty());
 }

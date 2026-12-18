@@ -84,9 +84,10 @@ impl DefaultBus {
             .and_then(|mapping| mapping.device.as_any_mut().downcast_mut::<T>())
     }
 
-    fn find_device_mut(&mut self, addr: u32) -> Option<(&mut dyn Device, u32)> {
+    fn find_device_mut(&mut self, addr: u32, size: u64) -> Option<(&mut dyn Device, u32)> {
+        let end = u64::from(addr) + size;
         for mapping in &mut self.mappings {
-            if mapping.contains(addr) {
+            if mapping.base <= addr && end <= mapping.end {
                 let offset = addr - mapping.base;
                 return Some((mapping.device.as_mut(), offset));
             }
@@ -95,8 +96,7 @@ impl DefaultBus {
     }
 
     pub fn read8_at(&mut self, addr: u32) -> Result<u8, BusFault> {
-        let (device, offset) = self.find_device_mut(addr).ok_or(BusFault)?;
-        device.read8(offset)
+        self.read8(addr)
     }
 
     pub fn load8(&mut self, addr: u32, value: u8) -> Result<(), BusFault> {
@@ -112,44 +112,42 @@ impl DefaultBus {
     }
 
     pub fn read16_at(&mut self, addr: u32) -> Result<u16, BusFault> {
-        let (device, offset) = self.find_device_mut(addr).ok_or(BusFault)?;
-        device.read16(offset)
+        self.read16(addr)
     }
 
     pub fn read32_at(&mut self, addr: u32) -> Result<u32, BusFault> {
-        let (device, offset) = self.find_device_mut(addr).ok_or(BusFault)?;
-        device.read32(offset)
+        self.read32(addr)
     }
 }
 
 impl Bus for DefaultBus {
     fn read8(&mut self, addr: u32) -> Result<u8, BusFault> {
-        let (device, offset) = self.find_device_mut(addr).ok_or(BusFault)?;
+        let (device, offset) = self.find_device_mut(addr, 1).ok_or(BusFault)?;
         device.read8(offset)
     }
 
     fn read16(&mut self, addr: u32) -> Result<u16, BusFault> {
-        let (device, offset) = self.find_device_mut(addr).ok_or(BusFault)?;
+        let (device, offset) = self.find_device_mut(addr, 2).ok_or(BusFault)?;
         device.read16(offset)
     }
 
     fn read32(&mut self, addr: u32) -> Result<u32, BusFault> {
-        let (device, offset) = self.find_device_mut(addr).ok_or(BusFault)?;
+        let (device, offset) = self.find_device_mut(addr, 4).ok_or(BusFault)?;
         device.read32(offset)
     }
 
     fn write8(&mut self, addr: u32, value: u8) -> Result<(), BusFault> {
-        let (device, offset) = self.find_device_mut(addr).ok_or(BusFault)?;
+        let (device, offset) = self.find_device_mut(addr, 1).ok_or(BusFault)?;
         device.write8(offset, value)
     }
 
     fn write16(&mut self, addr: u32, value: u16) -> Result<(), BusFault> {
-        let (device, offset) = self.find_device_mut(addr).ok_or(BusFault)?;
+        let (device, offset) = self.find_device_mut(addr, 2).ok_or(BusFault)?;
         device.write16(offset, value)
     }
 
     fn write32(&mut self, addr: u32, value: u32) -> Result<(), BusFault> {
-        let (device, offset) = self.find_device_mut(addr).ok_or(BusFault)?;
+        let (device, offset) = self.find_device_mut(addr, 4).ok_or(BusFault)?;
         device.write32(offset, value)
     }
 }
@@ -158,10 +156,4 @@ struct DeviceMapping {
     base: u32,
     end: u64,
     device: Box<dyn Device>,
-}
-
-impl DeviceMapping {
-    fn contains(&self, addr: u32) -> bool {
-        self.base <= addr && u64::from(addr) < self.end
-    }
 }

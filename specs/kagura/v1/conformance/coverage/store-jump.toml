@@ -58,11 +58,12 @@ cases = [
 [[requirements]]
 id = "CPU-STH-ALIGNMENT"
 spec = "cpu.md#10-loadstore命令"
-statement = "STH requires 2-byte alignment and reports the complete unaligned store fault without committing state."
+statement = "STH requires 2-byte alignment. An unaligned STH reports the complete store fault, preserves PC and registers, and issues no data write."
 cases = [
   "KAGURA-V1-STH-UNALIGNED-NO-WRITE",
   "KAGURA-V1-STH-UNALIGNED-R3-10001",
   "KAGURA-V1-STH-HIGH-ROM-END-UNALIGNED",
+  "KAGURA-V1-STH-PROBE-UNALIGNED-NO-DATA-ACCESS",
 ]
 
 [[requirements]]
@@ -170,6 +171,7 @@ cases = [
   "KAGURA-V1-JZ-REL-RD-ZERO",
   "KAGURA-V1-JZ-RELATIVE-RS2-R0-DIFFERENCE",
   "KAGURA-V1-JZ-RELATIVE-TO-FETCH-FAULT",
+  "KAGURA-V1-JZ-PROBE-REFETCH-EXHAUSTED",
 ]
 
 [[requirements]]
@@ -191,7 +193,11 @@ cases = [
 id = "CPU-JZ-UNALIGNED-ATOMIC"
 spec = "cpu.md#4-状態遷移"
 statement = "An unaligned indirect JZ target reports UNALIGNED_PC with target metadata and commits neither link nor PC."
-cases = ["KAGURA-V1-JZ-INDIRECT-UNALIGNED", "KAGURA-V1-JZ-INDIRECT-UNALIGNED-R2"]
+cases = [
+  "KAGURA-V1-JZ-INDIRECT-UNALIGNED",
+  "KAGURA-V1-JZ-INDIRECT-UNALIGNED-R2",
+  "KAGURA-V1-JZ-PROBE-INDIRECT-UNALIGNED",
+]
 [[requirements]]
 id = "CPU-STORE-FAULT-DEVICE-ATOMIC"
 spec = "cpu.md#4-状態遷移"
@@ -204,6 +210,7 @@ cases = [
   "KAGURA-V1-STH-HIGH-ROM-FFFE-BUS-FAULT",
   "KAGURA-V1-STW-HIGH-ROM-FFFC-BUS-FAULT",
   "KAGURA-V1-STH-REPORTER-STATUS-UNSUPPORTED-WIDTH",
+  "KAGURA-V1-STW-PROBE-TO-HIGH-ROM-FAULT",
 ]
 
 [[requirements]]
@@ -211,3 +218,12 @@ id = "CPU-JZ-PC-LINK-WRAP"
 spec = "cpu.md#11-jump命令"
 statement = "At PC 0xFFFFFFFC, a taken relative JZ with immediate zero wraps both next PC and link to zero."
 cases = ["KAGURA-V1-JZ-REL-PC-LINK-WRAP"]
+
+[[requirements]]
+id = "CPU-STORE-WIDTH-AND-BUS-STATE"
+spec = "cpu.md#10-loadstore命令"
+statement = "A successful store requests the low bits of the source register for its width and commits the bus state returned by that request."
+cases = [
+  "KAGURA-V1-COMMON-PROBE-STORES-ALL-WIDTHS",
+  "KAGURA-V1-STW-PROBE-NEXT-FETCH-EXHAUSTED",
+]

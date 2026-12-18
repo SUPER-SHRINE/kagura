@@ -16,6 +16,7 @@ cases = [
   "KAGURA-V1-COMMON-OPCODE-RESERVED-A",
   "KAGURA-V1-COMMON-OPCODE-RESERVED-E",
   "KAGURA-V1-COMMON-OPCODE-RESERVED-F",
+  "KAGURA-V1-COMMON-PROBE-INVALID-ALL-ONES",
 ]
 
 [[requirements]]
@@ -26,6 +27,7 @@ cases = [
   "KAGURA-V1-COMMON-PC-UNALIGNED-001",
   "KAGURA-V1-COMMON-PC-UNALIGNED-10001",
   "KAGURA-V1-COMMON-PC-UNALIGNED-FFFFFFFF",
+  "KAGURA-V1-COMMON-PROBE-UNALIGNED-PC",
 ]
 
 [[requirements]]
@@ -36,6 +38,10 @@ cases = [
   "KAGURA-V1-COMMON-FETCH-FAULT-001",
   "KAGURA-V1-COMMON-FETCH-BUS-FAULT-FFFFF000",
   "KAGURA-V1-JZ-RELATIVE-TO-FETCH-FAULT",
+  "KAGURA-V1-COMMON-PROBE-FETCH-EXHAUSTED",
+  "KAGURA-V1-STW-PROBE-NEXT-FETCH-EXHAUSTED",
+  "KAGURA-V1-LDW-PROBE-NEXT-FETCH-EXHAUSTED",
+  "KAGURA-V1-JZ-PROBE-REFETCH-EXHAUSTED",
 ]
 
 [[requirements]]
@@ -45,6 +51,7 @@ statement = "A successful instruction is fetched as one 32-bit little-endian acc
 cases = [
   "KAGURA-V1-ADD-BASIC",
   "KAGURA-V1-COMMON-HIGH-ROM-SEQUENTIAL-INTO-RAM",
+  "KAGURA-V1-ADD-PROBE-RESET-IMAGE",
 ]
 
 [[requirements]]
@@ -88,6 +95,7 @@ spec = "cpu.md#7-算術命令"
 statement = "ADD sums both sources and a sign-extended immediate modulo 2^32."
 cases = [
   "KAGURA-V1-ADD-BASIC",
+  "KAGURA-V1-ADD-PROBE-RESET-IMAGE",
   "KAGURA-V1-ADD-IMM-MAX-POS",
   "KAGURA-V1-ADD-IMM-MIN-NEG",
   "KAGURA-V1-ADD-IMM-NEG-ONE",
@@ -217,4 +225,36 @@ cases = ["KAGURA-V1-COMMON-REPORTER-ID-DETAIL-THEN-STATUS", "KAGURA-V1-COMMON-RE
 id = "CPU-EXECUTION-RETAINS-PRIOR-COMMITS"
 spec = "cpu.md#12-初期化と実行列"
 statement = "A fault on a later instruction preserves state and retired count from earlier committed instructions."
-cases = ["KAGURA-V1-LDW-STW-THEN-BUS-FAULT", "KAGURA-V1-JZ-RELATIVE-TO-FETCH-FAULT", "KAGURA-V1-CMP-STW-THEN-INVALID-RESERVED-BIT-4"]
+cases = [
+  "KAGURA-V1-LDW-STW-THEN-BUS-FAULT",
+  "KAGURA-V1-JZ-RELATIVE-TO-FETCH-FAULT",
+  "KAGURA-V1-CMP-STW-THEN-INVALID-RESERVED-BIT-4",
+  "KAGURA-V1-STW-PROBE-NEXT-FETCH-EXHAUSTED",
+  "KAGURA-V1-LDW-PROBE-NEXT-FETCH-EXHAUSTED",
+  "KAGURA-V1-JZ-PROBE-REFETCH-EXHAUSTED",
+]
+
+[[requirements]]
+id = "CPU-FAULT-PRESERVES-SUCCESSFUL-FETCH-STATE"
+spec = "cpu.md#4-状態遷移"
+statement = "When decode, target validation, or data access faults after a successful fetch, CPU state stays at the instruction start and the bus retains the effect of the fetch."
+cases = [
+  "KAGURA-V1-COMMON-PROBE-INVALID-ALL-ONES",
+  "KAGURA-V1-JZ-PROBE-INDIRECT-UNALIGNED",
+  "KAGURA-V1-LDH-PROBE-UNALIGNED-NO-DATA-ACCESS",
+  "KAGURA-V1-STH-PROBE-UNALIGNED-NO-DATA-ACCESS",
+  "KAGURA-V1-LDW-PROBE-SELF-LOAD-EXHAUSTED",
+  "KAGURA-V1-STW-PROBE-TO-HIGH-ROM-FAULT",
+]
+
+[[requirements]]
+id = "CPU-TRACE-SIDE-EFFECTING-FETCH"
+spec = "cpu.md#13-bus-trace"
+statement = "The trace records each fetch and any data request in execution order, including repeated fetches at the same PC and fault responses."
+cases = [
+  "KAGURA-V1-LDW-PROBE-SELF-LOAD-EXHAUSTED",
+  "KAGURA-V1-STW-PROBE-TO-HIGH-ROM-FAULT",
+  "KAGURA-V1-STW-PROBE-NEXT-FETCH-EXHAUSTED",
+  "KAGURA-V1-LDW-PROBE-NEXT-FETCH-EXHAUSTED",
+  "KAGURA-V1-JZ-PROBE-REFETCH-EXHAUSTED",
+]

@@ -1,0 +1,6 @@
+# KAGURA-V1-COMMON-PROBE-UNALIGNED-PC
+
+word = 0x00000000
+bytes = 0x00 0x00 0x00 0x00
+fields = op=0x0 (ADD) rd=r0 rs1=r0 rs2=r0 imm=0x0000
+expectation = The unaligned starting PC 0xFFFFFFF5 faults before fetch. All Probe fields stay at their initial values.

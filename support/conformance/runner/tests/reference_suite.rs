@@ -30,5 +30,5 @@ fn reference_implementation_passes_all_normative_cases() {
         );
     }
 
-    assert_eq!(summary.total, 248, "unexpected conformance case count");
+    assert_eq!(summary.total, 269, "unexpected conformance case count");
 }

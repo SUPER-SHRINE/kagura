@@ -181,6 +181,7 @@ cases = [
   "KAGURA-V1-LDH-HIGH-ROM-END-UNALIGNED",
   "KAGURA-V1-LDH-HIGH-ROM-FFFE-BUS-FAULT",
   "KAGURA-V1-LDH-BUS-FAULT-R0-10000",
+  "KAGURA-V1-LDH-PROBE-UNALIGNED-NO-DATA-ACCESS",
 ]
 
 [[requirements]]
@@ -257,6 +258,7 @@ cases = [
   "KAGURA-V1-LDW-REPORTER-FAULT-ATOMIC",
   "KAGURA-V1-LDB-HIGH-ROM-END-BUS-FAULT",
   "KAGURA-V1-LDH-HIGH-ROM-FFFE-BUS-FAULT",
+  "KAGURA-V1-LDW-PROBE-SELF-LOAD-EXHAUSTED",
 ]
 
 [[requirements]]
@@ -264,3 +266,14 @@ id = "CPU-LDW-OVERLAP-ALL"
 spec = "cpu.md#10-loadstore命令"
 statement = "LDW reads its address sources from old state when rd, rs1, and rs2 select the same register."
 cases = ["KAGURA-V1-LDW-OVERLAP-ALL"]
+
+[[requirements]]
+id = "CPU-LOAD-READ-STATE"
+spec = "cpu.md#10-loadstore命令"
+statement = "The data read uses the bus state returned by the fetch, even when both requests address the same word. A successful load applies the read's bus state even when the destination is r0."
+cases = [
+  "KAGURA-V1-LDW-PROBE-SELF-LOAD-EXHAUSTED",
+  "KAGURA-V1-LDW-PROBE-SELF-LOAD",
+  "KAGURA-V1-COMMON-PROBE-LOADS-TO-R0",
+  "KAGURA-V1-LDW-PROBE-NEXT-FETCH-EXHAUSTED",
+]

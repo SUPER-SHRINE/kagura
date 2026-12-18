@@ -11,10 +11,13 @@ CPUとbusの動作は[CPU ISA](../cpu.md)と[Bus契約](../bus.md)に従い、�
 | --- | --- |
 | `0x00000000..0x0000FFFF` | Test RAM、64 KiB |
 | `0xFFFFF000..0xFFFFF00F` | Test Reporter |
+| `0xFFFFFFF4..0xFFFFFFF7` | [Test Probe](#9-test-probe)の領域A（offset `0..3`） |
+| `0xFFFFFFF8..0xFFFFFFFB` | Test Probeの領域B（offset `4..7`） |
 | `0xFFFFFFFC..0xFFFFFFFF` | High Test ROM、4 byte |
 | その他 | unmapped |
 
-unmapped addressへの読み込みまたは書き込みはbus faultを返す。
+表の各割当て範囲は、[Bus契約](../bus.md#受理条件)上の異なる割当て領域である。\
+未割当てbyteを含む要求や、領域AからB、領域BからHigh Test ROMのように異なる領域にまたがる要求は、同契約に従って要求全体が`Fault`となり、状態を保持する。
 
 ## 3. Test RAM
 
@@ -31,15 +34,30 @@ CPUが要求するalignmentは[CPU ISA](../cpu.md)が検査する。
 
 High Test ROMは、最上位addressにおけるPC/link wrapを検査する4-byte read-only deviceである。
 
-- reset時の`word`は`0`とする
-- host setupで正確に4 byteを配置する
-- `0xFFFFFFFC`へのaligned 32-bit readだけを受理する
-- 8-bitまたは16-bit read、すべてのwrite、その他のoffsetへのaccessはfaultする
-- busにはfetchとdata readの区別がないため、`0xFFFFFFFC`への任意の32-bit readを同様に受理する
-- setupとinspectionはCPU bus traceに含めない
+全byteがHigh Test ROMの領域内に収まる要求には、次の規則を適用する。
 
-device snapshotの`word`は、この4 byteを[Bus契約のlittle-endian表現](../bus.md#アクセス)で解釈した32-bit値である。\
-CPU caseのbinary配置と`initial.devices`の適用順序は[runnerのsetup順序](./runner-semantics.md#4-setup順序)に従う。
+- `0xFFFFFFFC`への32-bit readは、命令fetchとデータreadのいずれでも`word`を返す
+- 8-bitと16-bitのread、およびすべてのwriteは`Fault`を返す
+- 成否にかかわらず`word`を保持する
+
+device snapshotの`word`は、この4 byteを[Bus契約のlittle-endian表現](../bus.md#バイト順)で解釈した32-bit値で、reset値は`0`とする。
+
+### High Test ROMの試験用接続
+
+開始address $a$ がHigh Test ROM内にあり、幅 $w$ bitの元の要求について整数の加算で $a+w/8>2^{32}$ が成立する場合に、次の接続規則を適用する。\
+候補busからその要求を受け取った試験用の接続部分は、High Test ROMへ転送せず、readには値`0`を添えて、writeには値を付けずに成功を返す。\
+この応答はHigh Test ROMや低位のTest RAMを含むmachine状態を保持する。\
+同じ要求に対する候補busの適合応答は、[Bus契約](../bus.md#受理条件)に従い副作用のない`Fault`である。
+
+| 元の要求 | 試験用の接続部分に届いた場合の応答 | Bus契約上の応答 |
+| --- | --- | --- |
+| `0xFFFFFFFC`からの32-bit read | 成功（値は`word`） | 成功（値は`word`） |
+| `0xFFFFFFFC`または`0xFFFFFFFE`からの16-bit read | `Fault` | `Fault` |
+| `0xFFFFFFFE`からの32-bit read | 成功（値は`0`） | `Fault` |
+| `0xFFFFFFFE`からの32-bit write | 成功 | `Fault` |
+
+この応答規則は適合試験の接続部分にのみ適用する。\
+候補busの内部構成やdeviceの呼び出し方は実装が選べる。
 
 ## 5. Test Reporter
 
@@ -73,6 +91,7 @@ Case TOMLのdevice snapshotで使用するdevice IDを次に示す。
 | ID | state field |
 | --- | --- |
 | `reporter` | `status`, `case_id`, `detail`, `reserved` |
+| `probe` | `data0`, `data1`, `remaining_reads`, `write_count` |
 | `high-rom` | `word` |
 
 CPU caseとBus caseの`initial.devices`および`expected.devices`の各entryは、指定deviceの全state fieldを正確に1回ずつ含める。\
@@ -90,3 +109,30 @@ resetと初期値注入の順序は[runnerのsetup順序](./runner-semantics.md#
 
 retired countとterminationの判定順序は[runnerのstep実行loop](./runner-semantics.md#5-step実行loop)に従う。\
 setupと結果観測は命令の実行試行ではなく、retired countにもbus traceにも含めない。
+
+## 9. Test Probe
+
+単一のTest Probeが持つ連続した8 byteの前半と後半は、それぞれ[address map](#2-address-map)の領域AとBに対応する。\
+読み込みの残り回数と書き込み回数は両領域で共通である。\
+`data0`はoffset `0..3`、`data1`はoffset `4..7`の4 byteを、それぞれ[Bus契約のlittle-endian表現](../bus.md#バイト順)で解釈した値とする。\
+`data0`、`data1`、`remaining_reads`、`write_count`はいずれも符号なし32-bit値で、reset値は順に`0`、`0`、`8`、`0`である。
+
+全byteが領域Aまたは領域Bの一方に収まる8-bit、16-bit、32-bitの要求には、非整列の場合も含め、次の規則を適用する。
+
+- readは`remaining_reads`が正の場合に成功し、対象byteの値をlittle-endianで返して`remaining_reads`を1減らす
+- `remaining_reads`が`0`の場合のreadは`Fault`を返す
+- 命令fetchとデータreadには同じ処理を適用する
+- writeは`remaining_reads`の値によらず成功し、対象byteだけをlittle-endianで更新する
+- 成功したwriteごとに、同じ値を書き込んだ場合も含めて`write_count`を1増やし、`0xFFFFFFFF`の次は`0`とする
+- 成功時は規則で更新するfield以外を保持し、`Fault`時は要求直前の状態を保持する
+
+hostによる初期状態の設定とsnapshotの取得は、読み書きの副作用を伴わない[device状態の操作](#6-device状態)とする。
+
+### Test Probeの試験用接続
+
+候補busに接続するTest Probeは、領域AとBを連続する8 byteとして扱う。\
+候補busから元の要求を受け取った場合、要求がoffset `0..7`に収まれば、AとBの境界にかかわらず上記の読み書きの規則を要求全体に一度適用する。
+
+例えば`remaining_reads`が正のとき、`0xFFFFFFF6`からの32-bit readがTest Probeに届くと、offset `2..5`の値を返して`remaining_reads`を1減らす。\
+同じ要求を受けた候補busの適合応答は、2つの割当て領域にまたがるため、副作用のない`Fault`である。\
+候補busは[Bus契約の原子性](../bus.md#状態遷移と原子性)に従い、要求全体を一度の操作として処理する。

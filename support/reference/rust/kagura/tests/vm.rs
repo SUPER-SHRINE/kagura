@@ -1,6 +1,6 @@
 use kagura::{
-    AccessOperation, AccessWidth, Cpu, DefaultBus, Fault, FaultCode, MapError, REGISTER_COUNT,
-    RESET_PC,
+    AccessOperation, AccessWidth, Bus, BusFault, Cpu, DefaultBus, Fault, FaultCode, MapError,
+    REGISTER_COUNT, RESET_PC,
 };
 use ram::Ram;
 
@@ -16,6 +16,40 @@ fn test_bus(size: usize) -> DefaultBus {
     let mut bus = DefaultBus::new();
     bus.map_device(0, size as u32, Ram::new(size)).unwrap();
     bus
+}
+
+#[test]
+fn default_bus_checks_the_entire_range_before_forwarding() {
+    let mut bus = DefaultBus::new();
+    let top = u32::MAX - 3;
+    for base in [0, 4, top] {
+        let mut ram = Ram::new(8);
+        ram.load32(4, 0xaabb_ccdd).unwrap();
+        bus.map_device(base, 4, ram).unwrap();
+    }
+
+    // Cross into an adjacent mapping, into unmapped memory, and past the address ceiling.
+    for base in [0, 4, top] {
+        assert_eq!(bus.load32(base, 0x1234_5678), Ok(()));
+        assert_eq!(bus.read32_at(base), Ok(0x1234_5678));
+        assert_eq!(bus.read16_at(base + 1), Ok(0x3456));
+        assert_eq!(bus.read8_at(base + 3), Ok(0x12));
+
+        let last = base + 3;
+        assert_eq!(bus.read16(last), Err(BusFault));
+        assert_eq!(bus.read16_at(last), Err(BusFault));
+        assert_eq!(bus.read32(last), Err(BusFault));
+        assert_eq!(bus.read32_at(last), Err(BusFault));
+        assert_eq!(bus.write16(last, 0x1111), Err(BusFault));
+        assert_eq!(bus.load16(last, 0x1111), Err(BusFault));
+        assert_eq!(bus.write32(last, 0x2222_2222), Err(BusFault));
+        assert_eq!(bus.load32(last, 0x2222_2222), Err(BusFault));
+
+        let ram = bus.device_ref::<Ram>(base).unwrap();
+        assert_eq!(ram.read32_at(0), Ok(0x1234_5678));
+        assert_eq!(ram.read32_at(4), Ok(0xaabb_ccdd));
+    }
+    assert_eq!(bus.read32(0), Ok(0x1234_5678));
 }
 
 #[test]
