@@ -192,6 +192,9 @@ Level 3の適合試験では、adapterが実行中の実際の要求と応答を
 形式化はLeanの標準環境でビルドでき、外部パッケージへの依存はありません。\
 このディレクトリで `lake build` を実行すると、`Kagura.lean` が読み込む定義と証明をまとめて検査できます。
 
+[CI の Lean ジョブ](../../../.github/workflows/ci.yml)は `lake build --wfail` を実行し、警告が出た場合も失敗とします。\
+さらに、`Kagura.lean` が読み込む各宣言の依存先を調べ、利用する公理が `propext`、`Classical.choice`、`Quot.sound` の範囲に収まることを確認します。
+
 Lean のファイルから次のように抽出結果と定理の公理依存を確認できます。
 
 ```lean
