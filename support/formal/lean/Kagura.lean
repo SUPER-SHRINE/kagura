@@ -13,6 +13,10 @@ import Kagura.V1.CPU.Trace
 import Kagura.V1.Bus
 import Kagura.V1.BusTrace
 import Kagura.V1.RAM
+import Kagura.V1.Conformance.Probe
+import Kagura.V1.Conformance.Reporter
+import Kagura.V1.Conformance.HighROM
+import Kagura.V1.Conformance.Machine
 import Kagura.V1.Proofs.Word
 import Kagura.V1.Proofs.CPU.State
 import Kagura.V1.Proofs.CPU.Encoding
@@ -28,3 +32,7 @@ import Kagura.V1.Proofs.CPU.Trace
 import Kagura.V1.Proofs.Bus
 import Kagura.V1.Proofs.BusTrace
 import Kagura.V1.Proofs.RAM
+import Kagura.V1.Proofs.Conformance.Probe
+import Kagura.V1.Proofs.Conformance.Reporter
+import Kagura.V1.Proofs.Conformance.HighROM
+import Kagura.V1.Proofs.Conformance.Machine
