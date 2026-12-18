@@ -30,6 +30,24 @@ jobs:
       - name: Test support workspace
         run: cargo test --manifest-path support/Cargo.toml --workspace --locked
 
+  lean:
+    name: Lean
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build Lean project and audit axioms
+        uses: leanprover/lean-action@fe408643ea7367d8c0404a8be3975bb145f5fb64 # v1.7.0
+        with:
+          lake-package-directory: support/formal/lean
+          build-args: "--wfail"
+          use-github-cache: "false"
+          axiom-audit: "true"
+
   windows-installer:
     name: Windows installer
     runs-on: windows-latest
