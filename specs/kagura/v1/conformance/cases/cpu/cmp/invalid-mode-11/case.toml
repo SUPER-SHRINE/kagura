@@ -3,7 +3,7 @@ version = 1
 id = "KAGURA-V1-CMP-INVALID-MODE-11"
 level = 3
 binary = "program.bin"
-spec = ["cpu.md#4-比較", "cpu.md#8-命令fetch", "cpu.md#9-fault処理"]
+spec = ["cpu.md#8-比較命令", "cpu.md#5-命令fetch", "cpu.md#4-状態遷移", "cpu.md#6-不正命令"]
 
 [image]
 load_address = 0x00000000

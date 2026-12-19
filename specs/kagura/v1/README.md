@@ -3,8 +3,9 @@
 KaguraはCPU ISAとbus契約だけを定義する汎用runtime規格である。\
 仕様書versionは[`../../README.md`](../../README.md)の記載に従う。
 
-- [CPU ISA](./cpu.md)
+- [共通記法と基本定義](./notation.md)
 - [Bus契約](./bus.md)
+- [CPU ISA](./cpu.md)
 - [適合性](./conformance.md)
 - [適合試験仕様](./conformance/README.md)
 

@@ -1,0 +1,11 @@
+# KAGURA-V1-CMP-STW-THEN-INVALID-RESERVED-BIT-4
+
+word = 0xB3000100
+bytes = 0x00 0x01 0x00 0xB3
+fields = op=0xB (STW) rd=r3 rs1=r0 rs2=r0 imm=0x0100
+expectation = STW commits 0x12345678 at RAM[0x100].
+
+word = 0xD3120010
+bytes = 0x10 0x00 0x12 0xD3
+fields = op=0xD (CMP) rd=r3 rs1=r1 rs2=r2 imm=0x0010
+expectation = CMP reserved immediate bit 4 faults at PC 4. The earlier STW remains committed.

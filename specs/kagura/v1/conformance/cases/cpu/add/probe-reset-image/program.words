@@ -1,0 +1,6 @@
+# KAGURA-V1-ADD-PROBE-RESET-IMAGE
+
+word = 0x0312FFFE
+bytes = 0xFE 0xFF 0x12 0x03
+fields = op=0x0 (ADD) rd=r3 rs1=r1 rs2=r2 imm=0xFFFE
+expectation = ADD adds 6 and 9, then sign-extends 0xFFFE to subtract 2. It sets r3 to 13 and advances PC to region B. The fetch consumes one reset read.

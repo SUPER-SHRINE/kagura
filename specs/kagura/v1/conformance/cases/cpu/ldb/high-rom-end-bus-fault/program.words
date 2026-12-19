@@ -1,0 +1,6 @@
+# KAGURA-V1-LDB-HIGH-ROM-END-BUS-FAULT
+
+word = 0x4300FFFF
+bytes = 0xFF 0xFF 0x00 0x43
+fields = op=0x4 (LDB) rd=r3 rs1=r0 rs2=r0 imm=0xFFFF
+expectation = LDB at 0xFFFFFFFF issues an 8-bit read that stops with BUS_FAULT and leaves state unchanged.

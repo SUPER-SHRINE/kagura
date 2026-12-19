@@ -1,0 +1,6 @@
+# KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-9
+
+word = 0x23120200
+bytes = 0x00 0x02 0x12 0x23
+fields = op=0x2 (SHIFT) rd=r3 rs1=r1 rs2=r2 imm=0x0200
+expectation = Setting only SHIFT reserved immediate bit 9 causes INVALID_INSTRUCTION before retirement.

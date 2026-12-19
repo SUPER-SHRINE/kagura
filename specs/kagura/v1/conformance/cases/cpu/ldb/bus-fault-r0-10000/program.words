@@ -1,0 +1,6 @@
+# KAGURA-V1-LDB-BUS-FAULT-R0-10000
+
+word = 0x40100000
+bytes = 0x00 0x00 0x10 0x40
+fields = op=0x4 (LDB) rd=r0 rs1=r1 rs2=r0 imm=0x0000
+expectation = LDB to r0 issues an 8-bit read at 0x00010000 and stops with BUS_FAULT.

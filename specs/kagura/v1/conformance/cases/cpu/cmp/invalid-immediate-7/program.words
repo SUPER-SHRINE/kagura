@@ -1,0 +1,6 @@
+# KAGURA-V1-CMP-INVALID-IMMEDIATE-7
+
+word = 0xD3120007
+bytes = 0x07 0x00 0x12 0xD3
+fields = op=0xD (CMP) rd=r3 rs1=r1 rs2=r2 imm=0x0007
+expectation = Immediate 7 selects reserved comparison bits 11 with inversion set, so CMP stops with INVALID_INSTRUCTION.

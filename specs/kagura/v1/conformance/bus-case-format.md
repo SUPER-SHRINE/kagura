@@ -28,7 +28,7 @@ id = "reporter"
 state = { status = 0, case_id = 0x11223344, detail = 0x55667788, reserved = 0 }
 ```
 
-device IDとstate fieldの完全性は[machineのdevice状態](./machine.md#6-device状態)に従う。\
+Test Probeを含め、初期状態を指定できるdevice IDと必須fieldは[machineのdevice状態](./machine.md#6-device状態)に従う。\
 記載しないdeviceはreset stateから開始する。
 
 Test RAMの初期byteはCPU caseと同じ`initial.memory`形式で指定できる。\
@@ -65,6 +65,8 @@ widthを`w`、入力値を`v`とすると、書き込む値は`v mod 2^w`とな�
 
 `expected.transactions`は`transactions`と同じ件数・順序でなければならない。
 
+各要求の期待応答は、[Busの受理条件](../bus.md#受理条件)と[適合試験machine](./machine.md)に従う。
+
 ```toml
 [[expected.transactions]]
 result = "fault"
@@ -88,7 +90,8 @@ id = "reporter"
 state = { status = 0, case_id = 0x11223344, detail = 0x55667788, reserved = 0 }
 ```
 
-device IDとstate fieldの完全性は[machineのdevice状態](./machine.md#6-device状態)に従い、指定deviceの全state fieldをtransaction列の完了直後に比較する。\
+比較するdevice IDと必須fieldは、[初期状態](#3-deviceの初期状態)と同じ規則に従う。\
+指定deviceの全state fieldをtransaction列の完了直後に比較する。\
 faultしたtransactionによる部分的または一時的な変更が残ってはならない。
 
 Test RAMの期待状態は`expected.memory` arrayで指定し、各要素の形式とrangeの条件は[CPU caseの`expected.state.memory`](./case-format.md#7-期待するアーキテクチャ状態)に従う。\

@@ -1,0 +1,6 @@
+# KAGURA-V1-COMMON-HIGH-ROM-INVALID-ALL-ONES
+
+word = 0xFFFFFFFF
+bytes = 0xFF 0xFF 0xFF 0xFF
+fields = op=0xF (reserved opcode) rd=r15 rs1=r15 rs2=r15 imm=0xFFFF
+expectation = The all-ones instruction fetched from High Test ROM faults as INVALID_INSTRUCTION at PC 0xFFFFFFFC.

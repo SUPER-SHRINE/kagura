@@ -6,8 +6,9 @@ runnerはcase TOMLの意味を候補runtimeに適用するreference-neutralなad
 runtime内部APIは自由だが、本書で定めるsetup、停止、観測、比較の順序を変更してはならない。
 
 CPU runnerとBus runnerは別々に実装してもよい。\
-CPU runnerはcandidate CPUにreference test devicesを接続する。\
-Bus runnerはcandidate busにTest RAM、Reporter、High Test ROMをmapし、transactionを直接適用する。
+CPU runnerは候補CPUに試験用deviceを接続する。\
+Bus runnerは候補busに試験用deviceを割り当て、transactionを直接渡す。\
+いずれも[適合試験machine](./machine.md)の固定address mapと試験用の接続規則を用いる。
 
 ## 2. suiteとcoverageのvalidation
 
@@ -20,7 +21,7 @@ runnerはCPUを起動する前に次を完了しなければならない。
 1. TOML syntax、format、version、field、値域を検証する
 2. case IDがcoverage validationで収集したIDと一致することを検証する
 3. binary pathを安全に解決する
-4. binaryが[CPU caseのload条件](./case-format.md#3-binaryのload)を満たし、memory patchと期待memory rangeがTest RAM内に収まることを検証する
+4. binaryの配置が[CPU caseのload条件](./case-format.md#3-binaryのload)を満たし、memory patchと期待memory rangeがTest RAM内に収まることを検証する
 5. caseが要求するlevelをrunnerが提供できることを検証する
 
 case自体が不正な場合はtest failureではなくsuite errorとする。\
@@ -31,8 +32,8 @@ case自体が不正な場合はtest failureではなくsuite errorとする。\
 runnerはcaseごとに新しいmachine stateを作り、次の順序でsetupする。
 
 1. Test RAMを全byte `0`で初期化する
-2. Reporterをresetする
-3. [CPU caseのbinary load](./case-format.md#3-binaryのload)に従い、binaryを指定先のTest RAMまたはHigh Test ROMへ配置する
+2. Test Reporter、High Test ROM、Test Probeをresetする
+3. [CPU caseのbinary load](./case-format.md#3-binaryのload)に従い、binaryをhostから指定先へ配置する
 4. `initial.memory` patchを適用する
 5. `initial.devices`を適用する
 6. CPUをresetする
@@ -40,7 +41,7 @@ runnerはcaseごとに新しいmachine stateを作り、次の順序でsetupす�
 8. retired countを`0`にする
 9. bus traceを空にする
 
-case間でCPU、RAM、Reporter、trace、fault stateを共有してはならない。
+CPU、全device、trace、fault stateはcaseごとに独立させる。
 
 ## 5. step実行loop
 
@@ -66,10 +67,10 @@ termination直後、次の命令をfetchする前に次を観測する。
 - retired数
 - PCとregister
 - 指定memory range
-- Reporter状態
+- Reporterおよび`expected.devices`で指定したdeviceのsnapshot
 - bus trace
 
-観測操作自体によってbus traceまたはdevice stateを変化させてはならない。\
+CPU caseとBus caseの観測操作自体によってbus traceまたはdevice stateを変化させてはならない。\
 候補runtimeの通常read APIに副作用がある場合、adapterはsnapshotまたは専用inspection APIを用いなければならない。
 
 ## 7. 比較
@@ -81,7 +82,7 @@ runnerは次の順序で比較する。
 3. `expected.state`の全指定fieldが一致するか
 4. `expected.bus`が指定されていれば完全一致するか
 
-device状態は[CPU caseのdevice状態](./case-format.md#9-device状態)に従い、指定された`expected.devices`の全state fieldを比較する。
+指定されたdeviceのsnapshotは、[CPU caseのdevice状態](./case-format.md#9-device状態)に従って`expected.devices`と比較する。
 
 integerは符号なしのbit patternとして比較する。\
 32-bit値には[case形式の共通値域](./case-format.md#1-fileの組)を適用し、完全一致させる。\
@@ -101,7 +102,7 @@ runnerは最初の不一致で停止しても、全不一致を収集しても�
 ## 8. fault時のsemantics
 
 fault caseではCPUがhostへ返した直後のstateを比較する。\
-比較対象のstateには[CPU ISAのfault処理](../cpu.md#9-fault処理)を適用し、adapterは候補CPUが返したregister、PC、deviceの観測値をそのまま用いる。
+比較対象のstateには[CPU ISAのfault処理](../cpu.md#4-状態遷移)を適用し、adapterは候補CPUが返したregister、PC、deviceの観測値をそのまま用いる。
 
 候補runtimeはfaultを例外、result value、callbackなど任意の形式で表現してもよい。\
 adapterはその形式をKagura fault名とmetadataへ損失なく変換しなければならない。
@@ -120,10 +121,13 @@ runnerが対応しないlevelのcaseはskipではなく`unsupported`と記録し
 
 ## 11. Bus caseの実行
 
-Bus runnerはcaseごとに新しいmachine stateを作り、[Bus caseの初期状態](./bus-case-format.md#3-deviceの初期状態)に従ってTest RAMとdeviceを初期化する。\
-`initial.memory`のpatchを適用した後、`initial.devices`を設定し、`transactions`を記載順に候補busへ1回ずつ渡す。
+Bus runnerはcaseごとに新しいmachine stateを作り、[Bus caseの初期状態](./bus-case-format.md#3-deviceの初期状態)に従ってTest RAMを初期化し、すべてのdeviceをresetする。\
+`initial.memory`のpatchを適用した後、`initial.devices`を設定する。
 
-各transactionの成功またはfaultとread valueを`expected.transactions`と比較する。\
-transaction列の完了直後、[Bus caseの期待状態](./bus-case-format.md#6-deviceの期待状態)に従って`expected.memory`と`expected.devices`を比較する。\
+runnerは`transactions`の各要求の開始addressと幅を保ち、記載順に候補busに1回ずつ渡す。\
+候補busが返した成否と成功readの値をそのまま`expected.transactions`と比較する。\
+[High Test ROMの試験用接続](./machine.md#high-test-romの試験用接続)が扱う、32-bit address空間の上限を越える要求にも、同じ実行と比較の手順を適用する。
+
 runnerはfaultしたtransactionをrollbackして結果を作ってはならない。\
-候補busまたはdeviceが返した直後のstateを観測する。
+各transactionの完了直後のmemoryとdeviceの状態を、次のtransactionまたは最終観測にそのまま使う。\
+transaction列の完了直後、[Bus caseの期待状態](./bus-case-format.md#6-deviceの期待状態)に従って`expected.memory`と`expected.devices`を比較する。

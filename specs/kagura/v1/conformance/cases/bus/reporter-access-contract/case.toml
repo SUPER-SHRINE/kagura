@@ -1,0 +1,99 @@
+format = "kagura-bus-conformance-case"
+version = 1
+id = "KAGURA-V1-BUS-REPORTER-ACCESS-CONTRACT"
+spec = ["bus.md#アクセス"]
+
+[[initial.devices]]
+id = "reporter"
+state = { status = 1, case_id = 0x11223344, detail = 0x55667788, reserved = 0xDEADFEED }
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFF008
+width = 32
+value = 0x99AABBCC
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFF000
+width = 32
+value = 0x00000002
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFF000
+width = 8
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFF000
+width = 16
+
+[[transactions]]
+operation = "read"
+address = 0xFFFFF000
+width = 32
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFF004
+width = 16
+value = 0x0000AABB
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFF005
+width = 32
+value = 0x12345678
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFF006
+width = 32
+value = 0x12345678
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFF007
+width = 32
+value = 0x12345678
+
+[[expected.transactions]]
+result = "ok"
+
+[[expected.transactions]]
+result = "ok"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.devices]]
+id = "reporter"
+state = { status = 2, case_id = 0x11223344, detail = 0x99AABBCC, reserved = 0xDEADFEED }
+
+[[transactions]]
+operation = "write"
+address = 0xFFFFF004
+width = 8
+value = 0xEE
+
+[[expected.transactions]]
+result = "fault"

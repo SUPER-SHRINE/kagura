@@ -1,6 +1,6 @@
 [[requirements]]
 id = "CPU-CMP-EQUALITY"
-spec = "cpu.md#4-比較"
+spec = "cpu.md#8-比較命令"
 statement = "CMP equality and inversion produce normalized Boolean results"
 cases = [
   "KAGURA-V1-CMP-EQ-TRUE",
@@ -11,7 +11,7 @@ cases = [
 
 [[requirements]]
 id = "CPU-CMP-SIGNED"
-spec = "cpu.md#4-比較"
+spec = "cpu.md#8-比較命令"
 statement = "CMP signed less-than uses two's-complement i32 ordering"
 cases = [
   "KAGURA-V1-CMP-LTS-NEGATIVE-LESS",
@@ -19,11 +19,12 @@ cases = [
   "KAGURA-V1-CMP-LTS-MIN-MAX",
   "KAGURA-V1-CMP-LTS-EQUAL-FALSE",
   "KAGURA-V1-CMP-LTS-INVERT",
+  "KAGURA-V1-CMP-LTS-INVERT-EQUAL",
 ]
 
 [[requirements]]
 id = "CPU-CMP-UNSIGNED"
-spec = "cpu.md#4-比較"
+spec = "cpu.md#8-比較命令"
 statement = "CMP unsigned less-than uses u32 ordering"
 cases = [
   "KAGURA-V1-CMP-LTU-BASIC",
@@ -31,11 +32,12 @@ cases = [
   "KAGURA-V1-CMP-LTU-SIGNED-DIFFERENCE",
   "KAGURA-V1-CMP-LTU-EQUAL-FALSE",
   "KAGURA-V1-CMP-LTU-INVERT",
+  "KAGURA-V1-CMP-LTU-EQUAL-TRUE",
 ]
 
 [[requirements]]
 id = "CPU-CMP-OVERLAP-R0"
-spec = "cpu.md#4-比較"
+spec = "cpu.md#8-比較命令"
 statement = "CMP reads old overlapping sources and honors r0 write discard"
 cases = [
   "KAGURA-V1-CMP-OVERLAP-RD-RS1",
@@ -46,17 +48,31 @@ cases = [
 
 [[requirements]]
 id = "CPU-CMP-INVALID"
-spec = "cpu.md#4-比較"
+spec = "cpu.md#6-不正命令"
 statement = "CMP rejects mode 11 and every nonzero reserved immediate region"
 cases = [
   "KAGURA-V1-CMP-INVALID-MODE-11",
   "KAGURA-V1-CMP-INVALID-RESERVED-BIT-3",
   "KAGURA-V1-CMP-INVALID-RESERVED-BIT-15",
+  "KAGURA-V1-CMP-STW-THEN-INVALID-RESERVED-BIT-4",
+  "KAGURA-V1-CMP-INVALID-RESERVED-BIT-4",
+  "KAGURA-V1-CMP-INVALID-RESERVED-BIT-5",
+  "KAGURA-V1-CMP-INVALID-RESERVED-BIT-6",
+  "KAGURA-V1-CMP-INVALID-RESERVED-BIT-7",
+  "KAGURA-V1-CMP-INVALID-RESERVED-BIT-8",
+  "KAGURA-V1-CMP-INVALID-RESERVED-BIT-9",
+  "KAGURA-V1-CMP-INVALID-RESERVED-BIT-10",
+  "KAGURA-V1-CMP-INVALID-RESERVED-BIT-11",
+  "KAGURA-V1-CMP-INVALID-RESERVED-BIT-12",
+  "KAGURA-V1-CMP-INVALID-RESERVED-BIT-13",
+  "KAGURA-V1-CMP-INVALID-RESERVED-BIT-14",
+  "KAGURA-V1-CMP-INVALID-IMMEDIATE-7",
+  "KAGURA-V1-CMP-INVALID-RD-ZERO",
 ]
 
 [[requirements]]
 id = "CPU-LDB-VALUE"
-spec = "cpu.md#6-loadstore命令"
+spec = "cpu.md#10-loadstore命令"
 statement = "LDB returns the specified width with required extension and endianness"
 cases = [
   "KAGURA-V1-LDB-POSITIVE-COMPONENTS",
@@ -68,7 +84,7 @@ cases = [
 
 [[requirements]]
 id = "CPU-LDB-ADDRESS"
-spec = "cpu.md#6-loadstore命令"
+spec = "cpu.md#10-loadstore命令"
 statement = "LDB computes rs1 + rs2 + sext16(imm) modulo 2^32"
 cases = [
   "KAGURA-V1-LDB-POSITIVE-COMPONENTS",
@@ -83,7 +99,7 @@ cases = [
 
 [[requirements]]
 id = "CPU-LDB-OVERLAP-R0"
-spec = "cpu.md#6-loadstore命令"
+spec = "cpu.md#10-loadstore命令"
 statement = "LDB uses old overlapping source values and still reads for destination r0"
 cases = [
   "KAGURA-V1-LDB-OVERLAP-RD-RS1",
@@ -102,25 +118,28 @@ cases = [
 
 [[requirements]]
 id = "CPU-LDB-FAULT"
-spec = "cpu.md#9-fault処理"
-statement = "LDB reports alignment or bus faults atomically with complete load metadata"
+spec = "cpu.md#4-状態遷移"
+statement = "LDB reports bus faults atomically with complete load metadata"
 cases = [
   "KAGURA-V1-LDB-BUS-FAULT",
+  "KAGURA-V1-LDB-BUS-FAULT-R0-10000",
+  "KAGURA-V1-LDB-HIGH-ROM-END-BUS-FAULT",
 ]
 
 [[requirements]]
 id = "CPU-LDH-VALUE"
-spec = "cpu.md#6-loadstore命令"
+spec = "cpu.md#10-loadstore命令"
 statement = "LDH returns the specified width with required extension and endianness"
 cases = [
   "KAGURA-V1-LDH-LITTLE-ENDIAN-POSITIVE-COMPONENTS",
   "KAGURA-V1-LDH-ZERO-EXTEND-ALIGNMENT-2-NEGATIVE-IMM",
   "KAGURA-V1-LDH-ADDRESS-WRAP",
+  "KAGURA-V1-LDH-STW-THEN-LOAD-UPPER-HALF",
 ]
 
 [[requirements]]
 id = "CPU-LDH-ADDRESS"
-spec = "cpu.md#6-loadstore命令"
+spec = "cpu.md#10-loadstore命令"
 statement = "LDH computes rs1 + rs2 + sext16(imm) modulo 2^32"
 cases = [
   "KAGURA-V1-LDH-LITTLE-ENDIAN-POSITIVE-COMPONENTS",
@@ -133,7 +152,7 @@ cases = [
 
 [[requirements]]
 id = "CPU-LDH-OVERLAP-R0"
-spec = "cpu.md#6-loadstore命令"
+spec = "cpu.md#10-loadstore命令"
 statement = "LDH uses old overlapping source values and still reads for destination r0"
 cases = [
   "KAGURA-V1-LDH-OVERLAP-RD-RS1",
@@ -144,35 +163,43 @@ cases = [
 [[requirements]]
 id = "BUS-LDH-WIDTH-ATOMIC"
 spec = "bus.md#アクセス"
-statement = "LDH performs exactly one indivisible data read of its declared width"
+statement = "When the effective address is 2-byte aligned, LDH issues exactly one indivisible 16-bit data read request."
 cases = [
   "KAGURA-V1-LDH-LITTLE-ENDIAN-POSITIVE-COMPONENTS",
   "KAGURA-V1-LDH-RD-ZERO-STILL-READS",
+  "KAGURA-V1-LDH-STW-THEN-LOAD-UPPER-HALF",
 ]
 
 [[requirements]]
 id = "CPU-LDH-FAULT"
-spec = "cpu.md#9-fault処理"
+spec = "cpu.md#4-状態遷移"
 statement = "LDH reports alignment or bus faults atomically with complete load metadata"
 cases = [
   "KAGURA-V1-LDH-UNALIGNED-1-NO-DATA-ACCESS",
   "KAGURA-V1-LDH-BUS-FAULT",
+  "KAGURA-V1-LDH-UNALIGNED-R0-10001",
+  "KAGURA-V1-LDH-HIGH-ROM-END-UNALIGNED",
+  "KAGURA-V1-LDH-HIGH-ROM-FFFE-BUS-FAULT",
+  "KAGURA-V1-LDH-BUS-FAULT-R0-10000",
+  "KAGURA-V1-LDH-PROBE-UNALIGNED-NO-DATA-ACCESS",
 ]
 
 [[requirements]]
 id = "CPU-LDW-VALUE"
-spec = "cpu.md#6-loadstore命令"
+spec = "cpu.md#10-loadstore命令"
 statement = "LDW returns the specified width with required extension and endianness"
 cases = [
   "KAGURA-V1-LDW-LITTLE-ENDIAN-POSITIVE-COMPONENTS",
   "KAGURA-V1-LDW-NEGATIVE-IMM",
   "KAGURA-V1-LDW-ZERO",
   "KAGURA-V1-LDW-FFFFFFFF-ADDRESS-WRAP",
+  "KAGURA-V1-LDW-HIGH-ROM-SELF-LOAD",
+  "KAGURA-V1-LDW-ADD-TO-LOAD",
 ]
 
 [[requirements]]
 id = "CPU-LDW-ADDRESS"
-spec = "cpu.md#6-loadstore命令"
+spec = "cpu.md#10-loadstore命令"
 statement = "LDW computes rs1 + rs2 + sext16(imm) modulo 2^32"
 cases = [
   "KAGURA-V1-LDW-LITTLE-ENDIAN-POSITIVE-COMPONENTS",
@@ -182,11 +209,13 @@ cases = [
   "KAGURA-V1-LDW-OVERLAP-RD-RS1",
   "KAGURA-V1-LDW-OVERLAP-RD-RS2",
   "KAGURA-V1-LDW-RD-ZERO-STILL-READS",
+  "KAGURA-V1-LDW-HIGH-ROM-SELF-LOAD",
+  "KAGURA-V1-LDW-ADD-TO-LOAD",
 ]
 
 [[requirements]]
 id = "CPU-LDW-OVERLAP-R0"
-spec = "cpu.md#6-loadstore命令"
+spec = "cpu.md#10-loadstore命令"
 statement = "LDW uses old overlapping source values and still reads for destination r0"
 cases = [
   "KAGURA-V1-LDW-OVERLAP-RD-RS1",
@@ -197,28 +226,54 @@ cases = [
 [[requirements]]
 id = "BUS-LDW-WIDTH-ATOMIC"
 spec = "bus.md#アクセス"
-statement = "LDW performs exactly one indivisible data read of its declared width"
+statement = "When the effective address is 4-byte aligned, LDW issues exactly one indivisible 32-bit data read request."
 cases = [
   "KAGURA-V1-LDW-LITTLE-ENDIAN-POSITIVE-COMPONENTS",
   "KAGURA-V1-LDW-RD-ZERO-STILL-READS",
+  "KAGURA-V1-LDW-HIGH-ROM-SELF-LOAD",
+  "KAGURA-V1-LDW-ADD-TO-LOAD",
 ]
 
 [[requirements]]
 id = "CPU-LDW-FAULT"
-spec = "cpu.md#9-fault処理"
+spec = "cpu.md#4-状態遷移"
 statement = "LDW reports alignment or bus faults atomically with complete load metadata"
 cases = [
   "KAGURA-V1-LDW-UNALIGNED-1-NO-DATA-ACCESS",
   "KAGURA-V1-LDW-UNALIGNED-2-NO-DATA-ACCESS",
   "KAGURA-V1-LDW-UNALIGNED-3-NO-DATA-ACCESS",
   "KAGURA-V1-LDW-BUS-FAULT",
+  "KAGURA-V1-LDW-BUS-FAULT-ADDRESS",
+  "KAGURA-V1-LDW-UNALIGNED-R0-10001",
+  "KAGURA-V1-LDW-HIGH-ROM-END-UNALIGNED",
+  "KAGURA-V1-LDW-STW-THEN-BUS-FAULT",
 ]
 [[requirements]]
 id = "CPU-LOAD-FAULT-DEVICE-ATOMIC"
-spec = "cpu.md#9-fault処理"
-statement = "A faulted load preserves architectural state and leaves a stateful device unchanged for every access width."
+spec = "cpu.md#4-状態遷移"
+statement = "For each load width, a bus fault on the data read preserves the CPU state at instruction start and the device state immediately before that read."
 cases = [
   "KAGURA-V1-LDB-REPORTER-FAULT-ATOMIC",
   "KAGURA-V1-LDH-REPORTER-FAULT-ATOMIC",
   "KAGURA-V1-LDW-REPORTER-FAULT-ATOMIC",
+  "KAGURA-V1-LDB-HIGH-ROM-END-BUS-FAULT",
+  "KAGURA-V1-LDH-HIGH-ROM-FFFE-BUS-FAULT",
+  "KAGURA-V1-LDW-PROBE-SELF-LOAD-EXHAUSTED",
+]
+
+[[requirements]]
+id = "CPU-LDW-OVERLAP-ALL"
+spec = "cpu.md#10-loadstore命令"
+statement = "LDW reads its address sources from old state when rd, rs1, and rs2 select the same register."
+cases = ["KAGURA-V1-LDW-OVERLAP-ALL"]
+
+[[requirements]]
+id = "CPU-LOAD-READ-STATE"
+spec = "cpu.md#10-loadstore命令"
+statement = "The data read uses the bus state returned by the fetch, even when both requests address the same word. A successful load applies the read's bus state even when the destination is r0."
+cases = [
+  "KAGURA-V1-LDW-PROBE-SELF-LOAD-EXHAUSTED",
+  "KAGURA-V1-LDW-PROBE-SELF-LOAD",
+  "KAGURA-V1-COMMON-PROBE-LOADS-TO-R0",
+  "KAGURA-V1-LDW-PROBE-NEXT-FETCH-EXHAUSTED",
 ]

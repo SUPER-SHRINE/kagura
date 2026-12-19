@@ -1,0 +1,6 @@
+# KAGURA-V1-COMMON-PROBE-FETCH-EXHAUSTED
+
+word = 0x0312FFFE
+bytes = 0xFE 0xFF 0x12 0x03
+fields = op=0x0 (ADD) rd=r3 rs1=r1 rs2=r2 imm=0xFFFE
+expectation = An aligned fetch with zero remaining Probe reads stops with BUS_FAULT and leaves PC, registers, and Probe state unchanged.

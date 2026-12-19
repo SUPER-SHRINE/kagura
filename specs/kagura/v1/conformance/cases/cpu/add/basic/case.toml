@@ -3,7 +3,7 @@ version = 1
 id = "KAGURA-V1-ADD-BASIC"
 level = 3
 binary = "program.bin"
-spec = ["cpu.md#1-アーキテクチャ状態", "cpu.md#2-命令encoding", "cpu.md#3-算術", "cpu.md#8-命令fetch", "bus.md#アクセス"]
+spec = ["cpu.md#1-アーキテクチャ状態", "cpu.md#2-命令encoding", "cpu.md#7-算術命令", "cpu.md#5-命令fetch", "bus.md#アクセス"]
 
 [image]
 load_address = 0x00000000

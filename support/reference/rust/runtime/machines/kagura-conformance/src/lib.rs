@@ -1,8 +1,13 @@
 #![forbid(unsafe_code)]
 
-use high_test_rom::HighTestRom;
+mod high_rom_connection;
+mod test_probe;
+
+use high_rom_connection::HighRomConnection;
 use kagura::{Bus, BusFault, Cpu, DefaultBus, Fault};
 use ram::Ram;
+use test_probe::ProbeConnection;
+pub use test_probe::ProbeState;
 pub use test_reporter::ReporterState;
 use test_reporter::TestReporter;
 
@@ -10,6 +15,9 @@ pub const RAM_BASE: u32 = 0x0000_0000;
 pub const RAM_SIZE: u32 = 0x0001_0000;
 pub const REPORTER_BASE: u32 = 0xffff_f000;
 pub const REPORTER_SIZE: u32 = 0x10;
+pub const PROBE_A_BASE: u32 = 0xffff_fff4;
+pub const PROBE_B_BASE: u32 = 0xffff_fff8;
+const PROBE_REGION_SIZE: u32 = 4;
 pub const HIGH_ROM_BASE: u32 = 0xffff_fffc;
 pub const HIGH_ROM_SIZE: u32 = 4;
 
@@ -34,7 +42,12 @@ impl ConformanceMachine {
             .map_err(|error| format!("cannot map Test RAM: {error:?}"))?;
         bus.map_device(REPORTER_BASE, REPORTER_SIZE, TestReporter::new())
             .map_err(|error| format!("cannot map Test Reporter: {error:?}"))?;
-        bus.map_device(HIGH_ROM_BASE, HIGH_ROM_SIZE, HighTestRom::default())
+        let (probe_a, probe_b) = ProbeConnection::pair();
+        bus.map_device(PROBE_A_BASE, PROBE_REGION_SIZE, probe_a)
+            .map_err(|error| format!("cannot map Test Probe region A: {error:?}"))?;
+        bus.map_device(PROBE_B_BASE, PROBE_REGION_SIZE, probe_b)
+            .map_err(|error| format!("cannot map Test Probe region B: {error:?}"))?;
+        bus.map_device(HIGH_ROM_BASE, HIGH_ROM_SIZE, HighRomConnection::default())
             .map_err(|error| format!("cannot map High Test ROM: {error:?}"))?;
         Ok(Self {
             cpu: Cpu::new(),
@@ -99,11 +112,25 @@ impl ConformanceMachine {
     pub fn restore_reporter(&mut self, state: ReporterState) {
         self.reporter_mut().restore(state);
     }
+    pub fn probe(&self) -> ProbeState {
+        self.bus
+            .inner
+            .device_ref::<ProbeConnection>(PROBE_A_BASE)
+            .expect("Probe mapped")
+            .snapshot()
+    }
+    pub fn restore_probe(&mut self, state: ProbeState) {
+        self.bus
+            .inner
+            .device_mut::<ProbeConnection>(PROBE_A_BASE)
+            .expect("Probe mapped")
+            .restore(state);
+    }
     pub fn high_rom_word(&self) -> u32 {
-        self.high_rom().word()
+        self.high_rom().rom.word()
     }
     pub fn set_high_rom_word(&mut self, word: u32) {
-        self.high_rom_mut().set_word(word);
+        self.high_rom_mut().rom.set_word(word);
     }
 
     pub fn perform(
@@ -134,13 +161,13 @@ impl ConformanceMachine {
             .device_mut(REPORTER_BASE)
             .expect("Reporter mapped")
     }
-    fn high_rom(&self) -> &HighTestRom {
+    fn high_rom(&self) -> &HighRomConnection {
         self.bus
             .inner
             .device_ref(HIGH_ROM_BASE)
             .expect("High ROM mapped")
     }
-    fn high_rom_mut(&mut self) -> &mut HighTestRom {
+    fn high_rom_mut(&mut self) -> &mut HighRomConnection {
         self.bus
             .inner
             .device_mut(HIGH_ROM_BASE)
@@ -275,5 +302,61 @@ mod tests {
                 .value,
             Some(0x1122_3344)
         );
+    }
+
+    #[test]
+    fn checks_probe_mapping_boundaries_and_address_ceiling() {
+        let mut machine = ConformanceMachine::new().unwrap();
+        assert_eq!(
+            machine.probe(),
+            ProbeState {
+                data0: 0,
+                data1: 0,
+                remaining_reads: 8,
+                write_count: 0,
+            }
+        );
+        let probe = ProbeState {
+            data0: 0x4433_2211,
+            data1: 0x8877_6655,
+            remaining_reads: 4,
+            write_count: 3,
+        };
+        machine.restore_probe(probe);
+        machine.set_high_rom_word(0x1122_3344);
+        machine.patch_memory(RAM_BASE, &[0xaa, 0xbb]).unwrap();
+
+        for (address, width) in [
+            (PROBE_A_BASE + 2, 32),
+            (PROBE_B_BASE + 3, 16),
+            (HIGH_ROM_BASE + 2, 32),
+        ] {
+            let read = machine.perform("read", address, width, None).unwrap();
+            assert_eq!((read.result, read.value), ("fault", None));
+            let write = machine
+                .perform("write", address, width, Some(0xcafe_beef))
+                .unwrap();
+            assert_eq!((write.result, write.value), ("fault", None));
+        }
+        assert_eq!(machine.probe(), probe);
+        assert_eq!(machine.high_rom_word(), 0x1122_3344);
+        assert_eq!(machine.read_memory(RAM_BASE, 2).unwrap(), [0xaa, 0xbb]);
+
+        let read = machine.perform("read", PROBE_B_BASE + 1, 16, None).unwrap();
+        assert_eq!((read.result, read.value), ("ok", Some(0x7766)));
+        let write = machine
+            .perform("write", PROBE_A_BASE + 1, 16, Some(0x1234))
+            .unwrap();
+        assert_eq!(write.result, "ok");
+        assert_eq!(
+            machine.probe(),
+            ProbeState {
+                data0: 0x4412_3411,
+                data1: 0x8877_6655,
+                remaining_reads: 3,
+                write_count: 4,
+            }
+        );
+        assert!(machine.trace().is_empty());
     }
 }

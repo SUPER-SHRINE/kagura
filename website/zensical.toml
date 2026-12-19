@@ -7,6 +7,7 @@ site_url = "https://super-shrine.github.io/kagura/"
 docs_dir = "sources"
 site_dir = "public"
 strict = true
+extra_javascript = ["https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"]
 nav = [
   { "Home" = "index.md" },
   { "Support" = [
@@ -18,8 +19,9 @@ nav = [
     "specs/README.md",
     { "Kagura v1" = [
       "specs/kagura/v1/README.md",
-      "specs/kagura/v1/cpu.md",
+      "specs/kagura/v1/notation.md",
       "specs/kagura/v1/bus.md",
+      "specs/kagura/v1/cpu.md",
       "specs/kagura/v1/conformance-overview.md",
       { "適合試験" = [
         "specs/kagura/v1/conformance/README.md",
@@ -49,4 +51,5 @@ invalid_link_anchors = false
 
 [project.markdown_extensions]
 pymdownx.escapeall = { hardbreak = true }
+pymdownx.arithmatex.generic = true
 toc = { slugify = { object = "pymdownx.slugs.slugify", kwds = { case = "lower" } } }

@@ -1,0 +1,6 @@
+# KAGURA-V1-LDH-BUS-FAULT-R0-10000
+
+word = 0x50100000
+bytes = 0x00 0x00 0x10 0x50
+fields = op=0x5 (LDH) rd=r0 rs1=r1 rs2=r0 imm=0x0000
+expectation = LDH to r0 issues a 16-bit read at 0x00010000 and stops with BUS_FAULT.

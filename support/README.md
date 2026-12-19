@@ -16,6 +16,7 @@ supportのversionと仕様書versionは独立しており、対応関係は各su
 | [`tools/assembly`](./tools/assembly) | 非規範のassembly構文とassembler library |
 | [`tools/cpu-tester`](./tools/cpu-tester) | CPUの対話的・手動検証用ツール |
 | [`tools/kagura-cli`](./tools/kagura-cli) | 付属ツールをまとめるCLI |
+| [`formal/lean`](./formal/lean/README.md) | Lean 4によるCPU・Bus・適合試験機の形式化と証明 |
 
 ## テスト
 

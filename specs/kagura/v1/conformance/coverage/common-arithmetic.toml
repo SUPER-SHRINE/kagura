@@ -9,32 +9,50 @@ cases = ["KAGURA-V1-COMMON-RESET-001"]
 
 [[requirements]]
 id = "CPU-ENCODING-RESERVED-OPCODES"
-spec = "cpu.md#2-命令encoding"
+spec = "cpu.md#6-不正命令"
 statement = "Every opcode omitted from the instruction table produces INVALID_INSTRUCTION."
 cases = [
   "KAGURA-V1-COMMON-OPCODE-RESERVED-6",
   "KAGURA-V1-COMMON-OPCODE-RESERVED-A",
   "KAGURA-V1-COMMON-OPCODE-RESERVED-E",
   "KAGURA-V1-COMMON-OPCODE-RESERVED-F",
+  "KAGURA-V1-COMMON-PROBE-INVALID-ALL-ONES",
 ]
 
 [[requirements]]
 id = "CPU-FETCH-ALIGNMENT-FAULT"
-spec = "cpu.md#8-命令fetch"
+spec = "cpu.md#5-命令fetch"
 statement = "An unaligned PC produces UNALIGNED_PC before a bus access and preserves state."
-cases = ["KAGURA-V1-COMMON-PC-UNALIGNED-001"]
+cases = [
+  "KAGURA-V1-COMMON-PC-UNALIGNED-001",
+  "KAGURA-V1-COMMON-PC-UNALIGNED-10001",
+  "KAGURA-V1-COMMON-PC-UNALIGNED-FFFFFFFF",
+  "KAGURA-V1-COMMON-PROBE-UNALIGNED-PC",
+]
 
 [[requirements]]
 id = "CPU-FETCH-BUS-FAULT"
-spec = "cpu.md#8-命令fetch"
+spec = "cpu.md#5-命令fetch"
 statement = "A faulting aligned 32-bit instruction fetch produces BUS_FAULT and preserves state."
-cases = ["KAGURA-V1-COMMON-FETCH-FAULT-001"]
+cases = [
+  "KAGURA-V1-COMMON-FETCH-FAULT-001",
+  "KAGURA-V1-COMMON-FETCH-BUS-FAULT-FFFFF000",
+  "KAGURA-V1-JZ-RELATIVE-TO-FETCH-FAULT",
+  "KAGURA-V1-COMMON-PROBE-FETCH-EXHAUSTED",
+  "KAGURA-V1-STW-PROBE-NEXT-FETCH-EXHAUSTED",
+  "KAGURA-V1-LDW-PROBE-NEXT-FETCH-EXHAUSTED",
+  "KAGURA-V1-JZ-PROBE-REFETCH-EXHAUSTED",
+]
 
 [[requirements]]
 id = "CPU-FETCH-WIDTH-ENDIAN-PC"
-spec = "cpu.md#8-命令fetch"
+spec = "cpu.md#5-命令fetch"
 statement = "A successful instruction is fetched as one 32-bit little-endian access and sequential PC advances by four."
-cases = ["KAGURA-V1-ADD-BASIC"]
+cases = [
+  "KAGURA-V1-ADD-BASIC",
+  "KAGURA-V1-COMMON-HIGH-ROM-SEQUENTIAL-INTO-RAM",
+  "KAGURA-V1-ADD-PROBE-RESET-IMAGE",
+]
 
 [[requirements]]
 id = "CPU-REGISTER-R0-R15"
@@ -73,20 +91,25 @@ cases = [
 
 [[requirements]]
 id = "CPU-ADD-FORMULA"
-spec = "cpu.md#3-算術"
+spec = "cpu.md#7-算術命令"
 statement = "ADD sums both sources and a sign-extended immediate modulo 2^32."
 cases = [
   "KAGURA-V1-ADD-BASIC",
+  "KAGURA-V1-ADD-PROBE-RESET-IMAGE",
   "KAGURA-V1-ADD-IMM-MAX-POS",
   "KAGURA-V1-ADD-IMM-MIN-NEG",
   "KAGURA-V1-ADD-IMM-NEG-ONE",
   "KAGURA-V1-ADD-WRAP-TWO",
   "KAGURA-V1-ADD-WRAP-THREE",
+  "KAGURA-V1-ADD-IMM-NEGATIVE-EIGHT",
+  "KAGURA-V1-ADD-ZERO-PLUS-ZERO-MINUS-ONE",
+  "KAGURA-V1-ADD-WRAP-FFFFFFFF-PLUS-FFFFFFFF-PLUS-TWO",
+  "KAGURA-V1-COMMON-HIGH-ROM-SEQUENTIAL-INTO-RAM",
 ]
 
 [[requirements]]
 id = "CPU-NAND-FORMULA-IMM"
-spec = "cpu.md#3-算術"
+spec = "cpu.md#7-算術命令"
 statement = "NAND computes the complement of the source conjunction and ignores imm."
 cases = [
   "KAGURA-V1-NAND-TRUTH-PATTERN",
@@ -97,7 +120,7 @@ cases = [
 
 [[requirements]]
 id = "CPU-MUL-LOW32-IMM"
-spec = "cpu.md#3-算術"
+spec = "cpu.md#7-算術命令"
 statement = "MUL returns low32 of the product, never faults on overflow, and ignores imm."
 cases = [
   "KAGURA-V1-MUL-BASIC",
@@ -107,11 +130,12 @@ cases = [
   "KAGURA-V1-MUL-DISCARD-HIGH",
   "KAGURA-V1-MUL-HIGH-BIT",
   "KAGURA-V1-MUL-IMM-IGNORED",
+  "KAGURA-V1-MUL-FFFFFFFF-TIMES-FFFFFFFF",
 ]
 
 [[requirements]]
 id = "CPU-SHIFT-AMOUNT"
-spec = "cpu.md#5-shift命令"
+spec = "cpu.md#9-shift命令"
 statement = "Shift amount is (rs2 + imm[4:0]) & 31."
 cases = [
   "KAGURA-V1-SHIFT-SHL-AMOUNT-0",
@@ -121,22 +145,26 @@ cases = [
   "KAGURA-V1-SHIFT-SHL-AMOUNT-FROM-IMM",
   "KAGURA-V1-SHIFT-SHL-AMOUNT-WRAP-32",
   "KAGURA-V1-SHIFT-SHL-AMOUNT-MASK-LARGE",
+  "KAGURA-V1-SHIFT-SAR-AMOUNT-33",
+  "KAGURA-V1-SHIFT-SAR-AMOUNT-WRAP-ZERO",
+  "KAGURA-V1-SHIFT-SHR-IMM-8",
 ]
 
 [[requirements]]
 id = "CPU-SHIFT-LOGICAL-RIGHT"
-spec = "cpu.md#5-shift命令"
+spec = "cpu.md#9-shift命令"
 statement = "Logical right shift supports amounts 0 through 31, masks wrapped amounts, and zero-fills."
 cases = [
   "KAGURA-V1-SHIFT-SHR-AMOUNT-0",
   "KAGURA-V1-SHIFT-SHR-AMOUNT-1-ZERO-FILL",
   "KAGURA-V1-SHIFT-SHR-AMOUNT-31",
   "KAGURA-V1-SHIFT-SHR-AMOUNT-WRAP",
+  "KAGURA-V1-SHIFT-SHR-IMM-8",
 ]
 
 [[requirements]]
 id = "CPU-SHIFT-ARITHMETIC-RIGHT"
-spec = "cpu.md#5-shift命令"
+spec = "cpu.md#9-shift命令"
 statement = "Arithmetic right shift fills from original bit 31 and supports masked amounts 0 through 31."
 cases = [
   "KAGURA-V1-SHIFT-SAR-POSITIVE",
@@ -144,20 +172,89 @@ cases = [
   "KAGURA-V1-SHIFT-SAR-NEGATIVE-AMOUNT-31",
   "KAGURA-V1-SHIFT-SAR-AMOUNT-0",
   "KAGURA-V1-SHIFT-SAR-AMOUNT-WRAP",
+  "KAGURA-V1-SHIFT-SAR-AMOUNT-16",
+  "KAGURA-V1-SHIFT-SAR-AMOUNT-33",
 ]
 
 [[requirements]]
 id = "CPU-SHIFT-INVALID-ENCODING"
-spec = "cpu.md#5-shift命令"
+spec = "cpu.md#6-不正命令"
 statement = "Mode 01 and any nonzero imm[13:5] produce atomic INVALID_INSTRUCTION."
 cases = [
   "KAGURA-V1-SHIFT-INVALID-MODE-01",
   "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-5",
   "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-13",
   "KAGURA-V1-SHIFT-INVALID-RESERVED-MULTIPLE",
+  "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-7",
+  "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-8",
+  "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-9",
+  "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-10",
+  "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-11",
+  "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-12",
+  "KAGURA-V1-SHIFT-INVALID-RD-ZERO",
+  "KAGURA-V1-SHIFT-INVALID-RESERVED-BIT-6",
 ]
 [[requirements]]
 id = "CPU-PC-SEQUENTIAL-WRAP"
 spec = "cpu.md#1-アーキテクチャ状態"
 statement = "Sequential PC advancement wraps modulo 2^32 at the highest aligned instruction address."
-cases = ["KAGURA-V1-COMMON-PC-WRAP"]
+cases = [
+  "KAGURA-V1-COMMON-PC-WRAP",
+  "KAGURA-V1-COMMON-HIGH-ROM-SEQUENTIAL-INTO-RAM",
+]
+
+[[requirements]]
+id = "CPU-HIGH-ROM-INVALID-INSTRUCTION"
+spec = "cpu.md#6-不正命令"
+statement = "An all-ones word fetched from the aligned High Test ROM instruction address produces INVALID_INSTRUCTION without retirement."
+cases = ["KAGURA-V1-COMMON-HIGH-ROM-INVALID-ALL-ONES"]
+
+[[requirements]]
+id = "CPU-EXECUTION-MODIFIED-CODE-FETCH"
+spec = "cpu.md#13-bus-trace"
+statement = "A successful store that changes the next instruction is visible to the subsequent instruction fetch, and each fetch and write appears once in order."
+cases = ["KAGURA-V1-STW-SELF-MODIFYING-NEXT-INSTRUCTION"]
+
+[[requirements]]
+id = "CPU-REPORTER-EXECUTION-TERMINATION"
+spec = "cpu.md#12-初期化と実行列"
+statement = "After a successful instruction, execution continues only if the host or machine permits another attempt. In these cases the test machine continues after CASE_ID and DETAIL writes and ends before the next fetch on a committed STATUS write of 1 (PASS) or 2 (FAIL). A faulted write ends execution with a fault and no Reporter termination."
+cases = ["KAGURA-V1-COMMON-REPORTER-ID-DETAIL-THEN-STATUS", "KAGURA-V1-COMMON-REPORTER-STATUS-FAIL", "KAGURA-V1-STH-REPORTER-STATUS-UNSUPPORTED-WIDTH"]
+
+[[requirements]]
+id = "CPU-EXECUTION-RETAINS-PRIOR-COMMITS"
+spec = "cpu.md#12-初期化と実行列"
+statement = "A fault on a later instruction preserves state and retired count from earlier committed instructions."
+cases = [
+  "KAGURA-V1-LDW-STW-THEN-BUS-FAULT",
+  "KAGURA-V1-JZ-RELATIVE-TO-FETCH-FAULT",
+  "KAGURA-V1-CMP-STW-THEN-INVALID-RESERVED-BIT-4",
+  "KAGURA-V1-STW-PROBE-NEXT-FETCH-EXHAUSTED",
+  "KAGURA-V1-LDW-PROBE-NEXT-FETCH-EXHAUSTED",
+  "KAGURA-V1-JZ-PROBE-REFETCH-EXHAUSTED",
+]
+
+[[requirements]]
+id = "CPU-FAULT-PRESERVES-SUCCESSFUL-FETCH-STATE"
+spec = "cpu.md#4-状態遷移"
+statement = "When decode, target validation, or data access faults after a successful fetch, CPU state stays at the instruction start and the bus retains the effect of the fetch."
+cases = [
+  "KAGURA-V1-COMMON-PROBE-INVALID-ALL-ONES",
+  "KAGURA-V1-JZ-PROBE-INDIRECT-UNALIGNED",
+  "KAGURA-V1-LDH-PROBE-UNALIGNED-NO-DATA-ACCESS",
+  "KAGURA-V1-STH-PROBE-UNALIGNED-NO-DATA-ACCESS",
+  "KAGURA-V1-LDW-PROBE-SELF-LOAD-EXHAUSTED",
+  "KAGURA-V1-STW-PROBE-TO-HIGH-ROM-FAULT",
+]
+
+[[requirements]]
+id = "CPU-TRACE-SIDE-EFFECTING-FETCH"
+spec = "cpu.md#13-bus-trace"
+statement = "The trace records each fetch and any data request in execution order, including repeated fetches at the same PC and fault responses."
+cases = [
+  "KAGURA-V1-LDW-PROBE-SELF-LOAD-EXHAUSTED",
+  "KAGURA-V1-STW-PROBE-TO-HIGH-ROM-FAULT",
+  "KAGURA-V1-STW-PROBE-NEXT-FETCH-EXHAUSTED",
+  "KAGURA-V1-LDW-PROBE-NEXT-FETCH-EXHAUSTED",
+  "KAGURA-V1-JZ-PROBE-REFETCH-EXHAUSTED",
+]

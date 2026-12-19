@@ -1,0 +1,188 @@
+format = "kagura-bus-conformance-case"
+version = 1
+id = "KAGURA-V1-BUS-RAM-LAST-BYTE-WIDTH-BOUNDARIES"
+spec = ["bus.md#アクセス"]
+
+[[initial.memory]]
+address = 0x0000FFFC
+bytes = [0x10, 0x20, 0x30, 0x40]
+
+[[transactions]]
+operation = "read"
+address = 0x0000FFFC
+width = 32
+
+[[transactions]]
+operation = "write"
+address = 0x0000FFFC
+width = 32
+value = 0x11223344
+
+[[transactions]]
+operation = "read"
+address = 0x0000FFFC
+width = 32
+
+[[transactions]]
+operation = "read"
+address = 0x0000FFFE
+width = 16
+
+[[transactions]]
+operation = "write"
+address = 0x0000FFFE
+width = 16
+value = 0x0000A1B2
+
+[[transactions]]
+operation = "read"
+address = 0x0000FFFE
+width = 16
+
+[[transactions]]
+operation = "read"
+address = 0x0000FFFF
+width = 8
+
+[[transactions]]
+operation = "write"
+address = 0x0000FFFF
+width = 8
+value = 0x000000AB
+
+[[transactions]]
+operation = "read"
+address = 0x0000FFFF
+width = 8
+
+[[transactions]]
+operation = "read"
+address = 0x0000FFFF
+width = 16
+
+[[transactions]]
+operation = "write"
+address = 0x0000FFFF
+width = 16
+value = 0x0000BEEF
+
+[[transactions]]
+operation = "read"
+address = 0x0000FFFF
+width = 8
+
+[[transactions]]
+operation = "read"
+address = 0x0000FFFD
+width = 32
+
+[[transactions]]
+operation = "write"
+address = 0x0000FFFD
+width = 32
+value = 0xDEADBEEF
+
+[[transactions]]
+operation = "read"
+address = 0x0000FFFE
+width = 32
+
+[[transactions]]
+operation = "write"
+address = 0x0000FFFE
+width = 32
+value = 0xDEADBEEF
+
+[[transactions]]
+operation = "read"
+address = 0x0000FFFF
+width = 32
+
+[[transactions]]
+operation = "write"
+address = 0x0000FFFF
+width = 32
+value = 0xDEADBEEF
+
+[[transactions]]
+operation = "read"
+address = 0x0000FFFF
+width = 8
+
+[[transactions]]
+operation = "read"
+address = 0x0000FFFC
+width = 32
+
+[[expected.transactions]]
+result = "ok"
+value = 0x40302010
+
+[[expected.transactions]]
+result = "ok"
+
+[[expected.transactions]]
+result = "ok"
+value = 0x11223344
+
+[[expected.transactions]]
+result = "ok"
+value = 0x00001122
+
+[[expected.transactions]]
+result = "ok"
+
+[[expected.transactions]]
+result = "ok"
+value = 0x0000A1B2
+
+[[expected.transactions]]
+result = "ok"
+value = 0x000000A1
+
+[[expected.transactions]]
+result = "ok"
+
+[[expected.transactions]]
+result = "ok"
+value = 0x000000AB
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "ok"
+value = 0x000000AB
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "fault"
+
+[[expected.transactions]]
+result = "ok"
+value = 0x000000AB
+
+[[expected.transactions]]
+result = "ok"
+value = 0xABB23344
+
+[[expected.memory]]
+address = 0x0000FFFC
+bytes = [0x44, 0x33, 0xB2, 0xAB]

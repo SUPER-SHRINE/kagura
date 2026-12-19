@@ -1,0 +1,6 @@
+# KAGURA-V1-STH-PROBE-UNALIGNED-NO-DATA-ACCESS
+
+word = 0x93100000
+bytes = 0x00 0x00 0x10 0x93
+fields = op=0x9 (STH) rd=r3 rs1=r1 rs2=r0 imm=0x0000
+expectation = STH computes the unaligned Probe address 0xFFFFFFF9 and faults before a data write. Only the fetch consumes a read.

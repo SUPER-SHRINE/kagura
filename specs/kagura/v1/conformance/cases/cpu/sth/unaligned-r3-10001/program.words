@@ -1,0 +1,6 @@
+# KAGURA-V1-STH-UNALIGNED-R3-10001
+
+word = 0x93100001
+bytes = 0x01 0x00 0x10 0x93
+fields = op=0x9 (STH) rd=r3 rs1=r1 rs2=r0 imm=0x0001
+expectation = STH at 0x00010001 stops with UNALIGNED_ACCESS after fetch and issues no data write.

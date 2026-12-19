@@ -30,7 +30,7 @@ version = 1
 id = "KAGURA-V1-ADD-001"
 level = 2
 binary = "program.bin"
-spec = ["cpu.md#3-算術"]
+spec = ["cpu.md#7-算術命令"]
 ```
 
 | field | 規則 |
@@ -58,11 +58,18 @@ CPU caseは論理的な`image` tableを必ず持つ。
 load_address = 0x00000000
 ```
 
-`load_address`は`0x00000000`または`0xFFFFFFFC`とする。\
-省略時は`0x00000000`とする。
+`load_address`には次のいずれかを指定し、省略時は`0x00000000`とする。
 
 - `0x00000000`ではbinaryの全byteがTest RAM内に収まらなければならず、binary sizeは`0`でもよく、4の倍数である必要もない
+- `0xFFFFFFF4`と`0xFFFFFFF8`ではbinary sizeを正確に4 byteとし、[Test Probe](./machine.md#9-test-probe)の領域AとBへそれぞれ配置する
 - `0xFFFFFFFC`ではbinary sizeを正確に4 byteとし、High Test ROMへ配置する
+
+binaryはhostが指定先に配置し、PCは[初期状態](#4-初期状態)に従って設定する。\
+Test Probeに配置した4 byteは、領域Aなら`data0`、領域Bなら`data1`のlittle-endian表現となる。
+
+binaryをTest Probeに配置し、かつ[`initial.devices`](#9-device状態)で`probe`を指定する場合、対応するfieldの値はbinaryの4 byteをlittle-endianで解釈した値と一致しなければならない。\
+値が異なるcaseはsuite errorとする。\
+`probe`の指定を省略した場合は、Test Probeのreset状態にbinaryの配置だけを適用する。
 
 ## 4. 初期状態
 
@@ -185,7 +192,13 @@ bytes = [0x03, 0x00, 0x00, 0x00]
 
 ## 8. 期待するbus trace
 
-Level 3 caseは順序付きbus traceを指定できる。
+Level 3 caseは[CPU §13のBus trace](../cpu.md#13-bus-trace)と照合する順序付きbus traceを指定できる。
+
+Level 3のadapterは、候補CPUが実際に発行した要求とその応答を、順序と件数を保って観測する。\
+観測によって追加のbus accessを発生させてはならない。\
+観測方法はadapterが選択できる。
+
+以下の例では、PCが`0x00000000`、`r3`の初期値が`3`の状態から、命令語`0xB3000100`（`STW r3, r0, r0, 0x100`）を1回実行する。
 
 ```toml
 [[expected.bus]]
@@ -193,7 +206,7 @@ operation = "read"
 address = 0x00000000
 width = 32
 result = "ok"
-value = 0x00120000
+value = 0xB3000100
 
 [[expected.bus]]
 operation = "write"
@@ -208,6 +221,7 @@ value = 3
 - `result`は`ok`または`fault`とする
 - 成功したreadとすべてのwriteには`value`を指定する
 - faultしたreadに`value`を指定してはならない
+- writeの`value`はfault時も含め、要求で試行した値とする
 - traceにはinstruction fetchを通常の32-bit `read`として含める
 - setup、binary load、initial patch、結果観測はtraceに含めない
 - `expected.bus`を記載した場合、entry数と各entryを順序も含めて完全一致させる
@@ -236,6 +250,24 @@ state = { status = 0, case_id = 0x11223344, detail = 0x55667788, reserved = 0 }
 - setupとsnapshotはhost操作であり、bus traceに含めない
 - `expected.devices`を記載した場合、指定deviceの全state fieldを完全一致させる
 
+次は、`0x7300FFF8`（`LDW r3, r0, r0, -8`）を格納した4 byteのbinary（`F8 FF 00 73`）を使う、Level 3 caseのsetup部分である。
+
+```toml
+[image]
+load_address = 0xFFFFFFF8
+
+[initial]
+pc = 0xFFFFFFF8
+
+[[initial.devices]]
+id = "probe"
+state = { data0 = 0, data1 = 0x7300FFF8, remaining_reads = 1, write_count = 0 }
+```
+
+命令fetchで`remaining_reads`が`0`になり、同じaddressからのloadは`BUS_FAULT`で停止する。\
+retired countは`0`のままで、PCとregisterは命令開始時の値を保持する。\
+停止後のTest Probeには、成功したfetchによる変更が残る。
+
 ## 10. 完全な例
 
 ```toml
@@ -244,7 +276,7 @@ version = 1
 id = "KAGURA-V1-ADD-001"
 level = 2
 binary = "program.bin"
-spec = ["cpu.md#3-算術"]
+spec = ["cpu.md#7-算術命令"]
 
 [image]
 load_address = 0
