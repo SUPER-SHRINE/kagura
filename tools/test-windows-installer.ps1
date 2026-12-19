@@ -131,7 +131,7 @@ try {
         if (-not $ownership -or $ownership.GetValue('PathEntry') -cne $app) { throw '64-bitのマシン単位PATH所有権がありません。' }
     } finally { if ($ownership) { $ownership.Dispose() } }
     $version = & (Join-Path $app 'kagura.exe') --version
-    if ($LASTEXITCODE -ne 0 -or $version -cne 'kagura 0.2.0') { throw "version不一致: $version" }
+    if ($LASTEXITCODE -ne 0 -or $version -cne 'kagura 0.3.0') { throw "version不一致: $version" }
     $conformance = & (Join-Path $app 'kagura.exe') conformance (Join-Path $app 'specs/kagura/v1/conformance')
     if ($LASTEXITCODE -ne 0 -or -not ($conformance -match '^269 cases: 269 passed, 0 failed, 0 errors$')) { throw 'インストール済み適合試験に失敗しました。' }
     $obsolete = Join-Path $app 'obsolete.txt'

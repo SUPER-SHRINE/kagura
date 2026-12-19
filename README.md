@@ -40,7 +40,7 @@ KaguraはCPU ISAとbus契約に焦点を当てた汎用VM基盤の規格です�
 - Git tagは`support/`全体のversionとし、SemVerの数値をそのまま使い、`v` prefixは付けません
 - 仕様書とsupportのversionは独立して更新し、supportのrelease noteに対応する仕様書versionを記載します
 
-例えば、support versionが`0.2.0`の場合、Git tagも`0.2.0`とします。
+例えば、support versionが`0.3.0`の場合、Git tagも`0.3.0`とします。
 
 ## ライセンス
 
