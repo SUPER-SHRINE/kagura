@@ -5,18 +5,18 @@ Kagura CLIは、リリースページに掲載されたLinux x86_64向けアー�
 ## ダウンロードと展開
 
 1. [KaguraのReleases](https://github.com/SUPER-SHRINE/kagura/releases)を開き、利用するリリースの`kagura-VERSION-x86_64-unknown-linux-gnu.tar.gz`を`~/Downloads`へダウンロード
-   - 例: support 0.2.0では`kagura-0.2.0-x86_64-unknown-linux-gnu.tar.gz`
+   - 例: support 0.3.0では`kagura-0.3.0-x86_64-unknown-linux-gnu.tar.gz`
 2. 利用者が書き込めるディレクトリへアーカイブを展開
 
 ```sh
 mkdir -p "$HOME/.local/opt"
-tar -xzf "$HOME/Downloads/kagura-0.2.0-x86_64-unknown-linux-gnu.tar.gz" -C "$HOME/.local/opt"
-cd "$HOME/.local/opt/kagura-0.2.0-x86_64-unknown-linux-gnu"
+tar -xzf "$HOME/Downloads/kagura-0.3.0-x86_64-unknown-linux-gnu.tar.gz" -C "$HOME/.local/opt"
+cd "$HOME/.local/opt/kagura-0.3.0-x86_64-unknown-linux-gnu"
 ./kagura --version
 ./kagura help
 ```
 
-コマンド例のバージョンはsupport 0.2.0です。\
+コマンド例のバージョンはsupport 0.3.0です。\
 別のリリースを選んだ場合は、ファイル名と展開後のディレクトリ名をそのバージョンに合わせてください。
 
 ## PATHへ追加する場合
@@ -27,7 +27,7 @@ cd "$HOME/.local/opt/kagura-0.2.0-x86_64-unknown-linux-gnu"
 Bashでは`~/.bashrc`、Zshでは`~/.zshrc`を開き、次の行を追加します。
 
 ```sh
-export PATH="$PATH:$HOME/.local/opt/kagura-0.2.0-x86_64-unknown-linux-gnu"
+export PATH="$PATH:$HOME/.local/opt/kagura-0.3.0-x86_64-unknown-linux-gnu"
 ```
 
 設定を反映するには、ターミナルを開き直してください。
@@ -37,8 +37,8 @@ export PATH="$PATH:$HOME/.local/opt/kagura-0.2.0-x86_64-unknown-linux-gnu"
 端末の作業ディレクトリに関係なく実行できるよう、実行ファイルとsuiteの場所を指定します。
 
 ```sh
-"$HOME/.local/opt/kagura-0.2.0-x86_64-unknown-linux-gnu/kagura" conformance \
-  "$HOME/.local/opt/kagura-0.2.0-x86_64-unknown-linux-gnu/specs/kagura/v1/conformance"
+"$HOME/.local/opt/kagura-0.3.0-x86_64-unknown-linux-gnu/kagura" conformance \
+  "$HOME/.local/opt/kagura-0.3.0-x86_64-unknown-linux-gnu/specs/kagura/v1/conformance"
 ```
 
 仕様は[適合試験](../specs/kagura/v1/conformance/README.md)を参照してください。

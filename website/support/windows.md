@@ -5,7 +5,7 @@ Kagura CLIは、Windows 10以降のx64環境で利用できます。
 ## インストーラーでセットアップ
 
 1. [KaguraのReleases](https://github.com/SUPER-SHRINE/kagura/releases)を開き、利用するリリースの`kagura-VERSION-x86_64-pc-windows-msvc-setup.exe`をダウンロード
-   - 例: support 0.2.0では`kagura-0.2.0-x86_64-pc-windows-msvc-setup.exe`
+   - 例: support 0.3.0では`kagura-0.3.0-x86_64-pc-windows-msvc-setup.exe`
 2. ダウンロードしたインストーラーを実行
 3. 管理者権限を許可し、インストール先を確認
    - 初期値は`C:\Program Files\SUPER-SHRINE\Kagura`
